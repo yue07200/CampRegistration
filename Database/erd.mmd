@@ -1,0 +1,40 @@
+erDiagram
+    Users ||--o{ Registrations : submits
+    Camps ||--o{ CampSessions : has
+    CampSessions ||--o{ Registrations : receives
+    Users {
+        int UserId PK
+        string Name
+        string Email UK
+        string Phone
+        string Role
+        string PasswordHash
+        bool IsActive
+    }
+    Camps {
+        int CampId PK
+        string Name
+        string Description
+        string Location
+        bool IsPublished
+        int Version
+    }
+    CampSessions {
+        int SessionId PK
+        int CampId FK
+        datetime ActivityDate
+        datetime RegistrationStart
+        datetime RegistrationEnd
+        int Capacity
+        bool IsCancelled
+    }
+    Registrations {
+        int RegistrationId PK
+        int UserId FK
+        int SessionId FK
+        string ContactName
+        string ContactPhone
+        string ContactEmail
+        datetime RegisteredAt
+        string Status
+    }

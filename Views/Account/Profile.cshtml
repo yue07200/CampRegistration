@@ -1,0 +1,58 @@
+﻿@model CampRegistration.ViewModels.ProfileInput
+@{
+    ViewData["Title"] = "個人資料維護";
+}
+
+<section class="login-layout">
+    <div class="login-intro">
+        <p class="eyebrow">MEMBER PROFILE</p>
+        <h1>個人資料，<br />隨時保持最新狀態。</h1>
+        <p class="lead">更新你的聯絡電話與基本資訊，<br />確保營隊錄取通知與行前資訊不漏接。</p>
+        <p class="muted">若無需變更密碼，密碼欄位保持空白即可。</p>
+    </div>
+
+    <form method="post" class="form-panel" asp-action="Profile">
+        @if (TempData["ProfileSuccess"] != null)
+        {
+            <div style="color: #0f5132; background-color: #d1e7dd; padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                @TempData["ProfileSuccess"]
+            </div>
+        }
+
+        <h2>編輯會員資料</h2>
+        <p class="muted">電子郵件為登入帳號，無法自行修改。</p>
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" readonly style="background-color: #f3f4f6; color: #6b7280; cursor: not-allowed;" />
+        </div>
+
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" autocomplete="name" />
+            <span asp-validation-for="Name" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Phone"></label>
+            <input asp-for="Phone" autocomplete="tel" placeholder="0912-345-678" />
+            <span asp-validation-for="Phone" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="NewPassword"></label>
+            <input asp-for="NewPassword" autocomplete="new-password" placeholder="若不修改請留空" />
+            <span asp-validation-for="NewPassword" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ConfirmNewPassword"></label>
+            <input asp-for="ConfirmNewPassword" autocomplete="new-password" placeholder="再次輸入新密碼" />
+            <span asp-validation-for="ConfirmNewPassword" class="validation"></span>
+        </div>
+
+        <button class="button full" type="submit">儲存變更 <span>→</span></button>
+        <a asp-controller="Camps" asp-action="Index" class="back-link">返回探索營隊</a>
+    </form>
+</section>

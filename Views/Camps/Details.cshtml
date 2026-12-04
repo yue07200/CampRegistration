@@ -1,0 +1,83 @@
+@using System.Security.Claims
+@model CampRegistration.Models.Camp
+@{
+    ViewData["Title"] = Model.Name;
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentUserId);
+}
+
+<div class="breadcrumb"><a asp-action="Index">營隊列表</a><span>／</span><span>@Model.Name</span></div>
+<section class="detail-heading"><p class="eyebrow">CAMP DETAILS</p><h1>@Model.Name</h1><p class="lead">@Model.Location</p></section>
+
+<div class="detail-grid">
+    <section>
+        <h2>關於這場營隊</h2>
+        <p class="prose">@Model.Description</p>
+    </section>
+    <aside class="info-panel">
+        <h3>活動資訊</h3>
+        <p>活動地點<br /><strong>@Model.Location</strong></p>
+        <p>場次數量<br /><strong>@Model.Sessions.Count(x => !x.IsCancelled) 個場次</strong></p>
+    </aside>
+</div>
+
+<section class="section">
+    <h2>活動場次</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>活動日期</th>
+                    <th>報名期間</th>
+                    <th>剩餘名額</th>
+                    <th>場次狀態</th>
+                    <th>報名操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Sessions.Where(x => !x.IsCancelled).OrderBy(x => x.ActivityDate))
+                {
+                    var used = s.Registrations.Count(x => x.Status is "Pending" or "Approved");
+                    var remaining = Math.Max(0, s.Capacity - used);
+                    var isOpen = DateTime.Now >= s.RegistrationStart && DateTime.Now <= s.RegistrationEnd && remaining > 0;
+                    var alreadyRegistered = currentUserId > 0 && s.Registrations.Any(x => x.UserId == currentUserId && x.Status is "Pending" or "Approved");
+                    var state = DateTime.Now < s.RegistrationStart ? "尚未開放" : DateTime.Now > s.RegistrationEnd ? "已截止" : remaining == 0 ? "已額滿" : "報名期間內";
+
+                    <tr>
+                        <td>@s.ActivityDate.ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>@s.RegistrationStart.ToString("MM/dd") – @s.RegistrationEnd.ToString("yyyy/MM/dd")</td>
+                        <td>@remaining / @s.Capacity 人</td>
+                        <td><span class="tag @(isOpen ? "published" : "")">@state</span></td>
+                        <td>
+                            @if (alreadyRegistered)
+                            {
+                                <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
+                                   asp-controller="Registrations" asp-action="Index">已報名（查看紀錄）</a>
+                            }
+                            else if (isOpen)
+                            {
+                                if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <a class="button" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
+                                       asp-controller="Registrations" asp-action="Create" asp-route-sessionId="@s.SessionId">立即報名</a>
+                                }
+                                else
+                                {
+                                    <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
+                                       asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">登入後報名</a>
+                                }
+                            }
+                            else
+                            {
+                                <span class="muted">無法報名</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Sessions.Any(x => !x.IsCancelled))
+                {
+                    <tr><td colspan="5" class="muted">場次尚未公告。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

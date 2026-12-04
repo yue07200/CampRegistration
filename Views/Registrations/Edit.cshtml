@@ -1,0 +1,44 @@
+﻿@model CampRegistration.ViewModels.RegistrationInput
+@{
+    ViewData["Title"] = "修改報名資料";
+}
+
+<section class="login-layout">
+    <div class="login-intro">
+        <p class="eyebrow">EDIT REGISTRATION</p>
+        <h1>修改報名，<br />更新聯絡方式。</h1>
+        <p class="lead"><strong>@Model.CampName</strong></p>
+        <p class="muted">
+            活動時間：@Model.ActivityDate.ToString("yyyy/MM/dd HH:mm")<br />
+            活動地點：@Model.CampLocation
+        </p>
+    </div>
+
+    <form method="post" class="form-panel" asp-action="Edit">
+        <h2>更新報名聯絡資訊</h2>
+        <p class="muted">修改後的聯絡資訊將同步提供給營隊主辦單位。</p>
+        <input type="hidden" asp-for="SessionId" />
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <div class="field">
+            <label asp-for="ContactName"></label>
+            <input asp-for="ContactName" />
+            <span asp-validation-for="ContactName" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ContactPhone"></label>
+            <input asp-for="ContactPhone" />
+            <span asp-validation-for="ContactPhone" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ContactEmail"></label>
+            <input asp-for="ContactEmail" />
+            <span asp-validation-for="ContactEmail" class="validation"></span>
+        </div>
+
+        <button class="button full" type="submit">儲存修改 <span>→</span></button>
+        <a asp-action="Index" class="back-link">返回我的報名紀錄</a>
+    </form>
+</section>

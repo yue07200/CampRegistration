@@ -1,0 +1,4 @@
+@model CampRegistration.ViewModels.CampInput
+@{ ViewData["Title"] = "新增營隊"; }
+<div class="breadcrumb"><a asp-action="Index">營隊管理</a><span>／</span><span>新增營隊</span></div><div class="page-heading"><p class="eyebrow">CREATE A CAMP</p><h1>新增營隊</h1><p class="muted">先建立基本資料，活動日期與名額由場次資料另外管理。</p></div>
+<form asp-action="Create" method="post" class="form-panel wide"><partial name="_CampForm" model="Model" /></form>

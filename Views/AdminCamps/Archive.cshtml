@@ -1,0 +1,3 @@
+@model CampRegistration.Models.Camp
+@{ ViewData["Title"] = "下架確認"; }
+<div class="breadcrumb"><a asp-action="Index">營隊管理</a><span>／</span><span>下架確認</span></div><section class="confirmation"><p class="eyebrow">ARCHIVE CAMP</p><h1>確認下架這個營隊？</h1><h2>@Model.Name</h2><p>@Model.Location</p><p class="prose">下架後，營隊不再出現在公開列表，訪客也無法開啟詳細頁。資料不會刪除，原有 @Model.Sessions.Count 個場次及其報名紀錄均保留。</p><form asp-action="Archive" asp-route-id="@Model.CampId" method="post"><input type="hidden" name="version" value="@Model.Version" /><div class="form-actions"><button type="submit" class="button danger">確認下架</button><a class="button secondary" asp-action="Index">取消返回</a></div></form></section>

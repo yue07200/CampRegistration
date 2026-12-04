@@ -1,0 +1,97 @@
+@model CampRegistration.Models.Camp
+@{
+    ViewData["Title"] = "營隊資料";
+}
+
+<div class="breadcrumb">
+    <a asp-action="Index">營隊管理</a><span>／</span><span>營隊資料</span>
+</div>
+
+<section class="detail-heading">
+    <p class="eyebrow">CAMP INFORMATION / @Model.CampId.ToString("D3")</p>
+    <span class="tag @(Model.IsPublished ? "published" : "archived")">@(Model.IsPublished ? "已上架" : "已下架")</span>
+    <h1>@Model.Name</h1>
+    <p class="lead">@Model.Location</p>
+    <div class="form-actions">
+        <a class="button" asp-action="Edit" asp-route-id="@Model.CampId">編輯資料</a>
+        <a class="button secondary" asp-action="Index">返回列表</a>
+        @if (Model.IsPublished)
+        {
+            <a class="button secondary" asp-action="Archive" asp-route-id="@Model.CampId">下架營隊</a>
+        }
+    </div>
+</section>
+
+<section>
+    <h2>營隊介紹</h2>
+    <p class="prose">@Model.Description</p>
+</section>
+
+<section class="section">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">關聯場次資料</h2>
+        <a class="button" asp-action="CreateSession" asp-route-campId="@Model.CampId">+ 新增場次</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>場次編號</th>
+                    <th>活動日期</th>
+                    <th>報名期間</th>
+                    <th>總名額</th>
+                    <th>占用名額</th>
+                    <th>狀態</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Sessions.OrderBy(x => x.ActivityDate))
+                {
+                    var usedCount = s.Registrations.Count(x => x.Status is "Pending" or "Approved");
+                    <tr>
+                        <td>@s.SessionId</td>
+                        <td>@s.ActivityDate.ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>@s.RegistrationStart.ToString("MM/dd HH:mm") ~ @s.RegistrationEnd.ToString("MM/dd HH:mm")</td>
+                        <td>@s.Capacity</td>
+                        <td>@usedCount</td>
+                        <td>
+                            <span class="tag @(s.IsCancelled ? "archived" : "published")">
+                                @(s.IsCancelled ? "已取消" : "正常")
+                            </span>
+                        </td>
+                        <td>
+                            @if (!s.IsCancelled)
+                            {
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
+                                       asp-action="Registrations" asp-route-campId="@Model.CampId" asp-route-sessionId="@s.SessionId">名單</a>
+                                    <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
+                                       asp-action="EditSession" asp-route-id="@s.SessionId">編輯</a>
+                                    <form asp-action="CancelSession" asp-route-id="@s.SessionId" method="post" style="margin: 0;"
+                                          onsubmit="return confirm('確定要取消此場次嗎？取消後將無法恢復，且會停止接受新報名。');">
+                                        <button type="submit" class="button secondary"
+                                                style="padding: 0.25rem 0.6rem; font-size: 0.85rem; color: #b91c1c; border-color: #fca5a5;">
+                                            取消場次
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="muted">已鎖定</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Sessions.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="muted">目前尚無場次資料，請點擊右上方「+ 新增場次」。</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

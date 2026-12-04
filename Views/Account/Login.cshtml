@@ -1,0 +1,43 @@
+@model CampRegistration.ViewModels.LoginInput
+@{
+    ViewData["Title"] = "帳號登入";
+}
+
+<section class="login-layout">
+    <div class="login-intro">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>登入，<br />接續你的營隊旅程。</h1>
+        <p class="lead">會員與管理員使用同一個入口，<br />登入後依身分提供操作權限。</p>
+        <p class="muted">尚未擁有帳號？點擊右側下方連結即可免費註冊會員。</p>
+    </div>
+
+    <form method="post" class="form-panel" asp-action="Login">
+        @if (TempData["RegisterSuccess"] != null)
+        {
+            <div style="color: #0f5132; background-color: #d1e7dd; padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                @TempData["RegisterSuccess"]
+            </div>
+        }
+
+        <h2>帳號登入</h2>
+        <p class="muted">請使用電子郵件及密碼登入。</p>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="username" placeholder="name@example.com" />
+            <span asp-validation-for="Email" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="validation"></span>
+        </div>
+
+        <button class="button full" type="submit">登入帳號 <span>→</span></button>
+        <a asp-action="Register" class="back-link">還沒有帳號？立即註冊</a>
+        <a asp-controller="Camps" asp-action="Index" class="back-link">先瀏覽營隊資訊</a>
+    </form>
+</section>

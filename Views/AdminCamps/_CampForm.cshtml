@@ -1,0 +1,7 @@
+@model CampRegistration.ViewModels.CampInput
+<div asp-validation-summary="ModelOnly" class="validation"></div><input asp-for="Version" type="hidden" />
+<div class="field"><label asp-for="Name"></label><input asp-for="Name" maxlength="100" placeholder="例如：程式設計探索營" /><span asp-validation-for="Name" class="validation"></span></div>
+<div class="field"><label asp-for="Location"></label><input asp-for="Location" maxlength="100" placeholder="填寫活動地點" /><span asp-validation-for="Location" class="validation"></span></div>
+<div class="field"><label asp-for="Description"></label><textarea asp-for="Description" rows="6" maxlength="4000" placeholder="介紹營隊內容、適合對象與參加須知"></textarea><span asp-validation-for="Description" class="validation"></span></div>
+<label class="checkbox"><input asp-for="IsPublished" /><span>公開上架，讓訪客可以查看此營隊</span></label>
+<div class="form-actions"><button class="button" type="submit">儲存營隊</button><a class="button secondary" asp-action="Index">取消返回</a></div>

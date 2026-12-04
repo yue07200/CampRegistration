@@ -1,0 +1,44 @@
+﻿@model CampRegistration.ViewModels.RegistrationInput
+@{
+    ViewData["Title"] = "線上報名";
+}
+
+<section class="login-layout">
+    <div class="login-intro">
+        <p class="eyebrow">CAMP REGISTRATION</p>
+        <h1>填寫資料，<br />完成營隊報名。</h1>
+        <p class="lead"><strong>@Model.CampName</strong></p>
+        <p class="muted">
+            活動時間：@Model.ActivityDate.ToString("yyyy/MM/dd HH:mm")<br />
+            活動地點：@Model.CampLocation
+        </p>
+    </div>
+
+    <form method="post" class="form-panel" asp-action="Create">
+        <h2>報名聯絡資訊</h2>
+        <p class="muted">系統已自動帶入您的會員資料，若需指定其他聯絡人可直接修改。</p>
+        <input type="hidden" asp-for="SessionId" />
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <div class="field">
+            <label asp-for="ContactName"></label>
+            <input asp-for="ContactName" />
+            <span asp-validation-for="ContactName" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ContactPhone"></label>
+            <input asp-for="ContactPhone" placeholder="請輸入聯絡手機或市話" />
+            <span asp-validation-for="ContactPhone" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ContactEmail"></label>
+            <input asp-for="ContactEmail" />
+            <span asp-validation-for="ContactEmail" class="validation"></span>
+        </div>
+
+        <button class="button full" type="submit">確認送出報名 <span>→</span></button>
+        <a asp-controller="Camps" asp-action="Index" class="back-link">返回營隊列表</a>
+    </form>
+</section>

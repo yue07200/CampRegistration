@@ -1,0 +1,87 @@
+﻿@model IEnumerable<CampRegistration.Models.Registration>
+@{
+    ViewData["Title"] = "我的報名紀錄";
+}
+
+<section class="detail-heading">
+    <p class="eyebrow">MY REGISTRATIONS</p>
+    <h1>我的報名紀錄</h1>
+    <p class="lead">檢視已報名的營隊場次狀態，或於活動開始前修改聯絡資料與取消報名。</p>
+</section>
+
+<section class="section">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>報名編號</th>
+                    <th>營隊名稱</th>
+                    <th>活動日期</th>
+                    <th>聯絡人資訊</th>
+                    <th>報名時間</th>
+                    <th>審核狀態</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var canModify = item.Status is "Pending" or "Approved" && !item.Session.IsCancelled && item.Session.ActivityDate > DateTime.Now;
+                    var statusText = item.Session.IsCancelled ? "場次已取消" : item.Status switch
+                    {
+                        "Pending" => "審核中",
+                        "Approved" => "已錄取",
+                        "Rejected" => "未錄取",
+                        "Cancelled" => "已取消",
+                        _ => item.Status
+                    };
+                    var tagClass = item.Status == "Approved" && !item.Session.IsCancelled ? "published" : "archived";
+
+                    <tr>
+                        <td>#@item.RegistrationId.ToString("D4")</td>
+                        <td>
+                            <a asp-controller="Camps" asp-action="Details" asp-route-id="@item.Session.CampId">
+                                <strong>@item.Session.Camp.Name</strong>
+                            </a>
+                        </td>
+                        <td>@item.Session.ActivityDate.ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>
+                            @item.ContactName<br />
+                            <span class="muted" style="font-size: 0.85rem;">@item.ContactPhone / @item.ContactEmail</span>
+                        </td>
+                        <td>@item.RegisteredAt.ToString("yyyy/MM/dd HH:mm")</td>
+                        <td><span class="tag @tagClass">@statusText</span></td>
+                        <td>
+                            @if (canModify)
+                            {
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
+                                       asp-action="Edit" asp-route-id="@item.RegistrationId">修改資料</a>
+                                    <form asp-action="Cancel" asp-route-id="@item.RegistrationId" method="post" style="margin: 0;"
+                                          onsubmit="return confirm('確定要取消此場次的報名嗎？取消後名額將釋出給其他同學。');">
+                                        <button type="submit" class="button secondary"
+                                                style="padding: 0.25rem 0.6rem; font-size: 0.85rem; color: #b91c1c; border-color: #fca5a5;">
+                                            取消報名
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="muted">
+                            目前尚無任何報名紀錄。<a asp-controller="Camps" asp-action="Index">立即前往探索營隊 →</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

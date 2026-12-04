@@ -1,0 +1,9 @@
+@model IReadOnlyList<CampRegistration.Models.Camp>
+@{ ViewData["Title"] = "營隊管理"; string status = ViewBag.Status ?? "all"; }
+<div class="breadcrumb"><span>管理後台</span><span>／</span><span>營隊管理</span></div>
+<div class="section-heading page-heading"><div><p class="eyebrow">CAMP MANAGEMENT</p><h1>營隊管理</h1><p class="muted">集中維護營隊資訊與上架狀態。</p></div><a asp-action="Create" class="button">＋ 新增營隊</a></div>
+<div class="tabs"><a class="@(status == "all" ? "active" : "")" asp-action="Index">全部營隊</a><a class="@(status == "published" ? "active" : "")" asp-action="Index" asp-route-status="published">已上架</a><a class="@(status == "archived" ? "active" : "")" asp-action="Index" asp-route-status="archived">已下架</a></div>
+<div class="table-wrap"><table><thead><tr><th>編號</th><th>營隊名稱</th><th>活動地點</th><th>場次</th><th>狀態</th><th>管理操作</th></tr></thead><tbody>
+@foreach(var c in Model) { <tr><td class="muted">@c.CampId.ToString("D3")</td><td><a class="table-title" asp-action="Details" asp-route-id="@c.CampId">@c.Name</a></td><td>@c.Location</td><td>@c.Sessions.Count</td><td><span class="tag @(c.IsPublished ? "published" : "archived")">@(c.IsPublished ? "已上架" : "已下架")</span></td><td class="actions"><a asp-action="Details" asp-route-id="@c.CampId">查看</a><a asp-action="Edit" asp-route-id="@c.CampId">編輯</a>@if(c.IsPublished) { <a class="danger-link" asp-action="Archive" asp-route-id="@c.CampId">下架</a> }</td></tr> }
+@if(Model.Count == 0) { <tr><td colspan="6" class="muted">此分類目前沒有營隊，請新增或切換分類。</td></tr> }
+</tbody></table></div><p class="muted stage-note">下架採軟刪除，保留既有場次及報名資料。第一階段已完成營隊 CRUD。</p>

@@ -1,0 +1,9 @@
+@model IReadOnlyList<CampRegistration.Models.Camp>
+@{ ViewData["Title"] = "探索營隊"; }
+<section class="hero">
+ <div><p class="eyebrow">CAMPUS CAMPS</p><h1>下一段體驗，<br />從這裡開始。</h1><p class="lead">找一場感興趣的營隊，為課堂之外的自己<br class="desktop-only" /> 留下一次動手探索的機會。</p><a href="#camp-list" class="button">瀏覽營隊 <span>↗</span></a></div>
+ <div class="hero-aside"><span class="large-number">@Model.Count.ToString("00")</span><p>場營隊等你探索</p><div class="hero-line"></div><p class="muted">程式實作 · 戶外探索 · 校園交流</p></div>
+</section>
+<section id="camp-list" class="section"><div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT EXPERIENCE</p><h2>目前開放的營隊</h2></div><span class="muted">共 @Model.Count 筆公開資訊</span></div>
+@if (Model.Count == 0) { <div class="empty"><h3>目前沒有上架的營隊</h3><p>新的活動準備中，請稍後再回來看看。</p></div> }
+<div class="camp-grid">@foreach (var c in Model) { <article class="camp-card"><div class="card-top"><span class="tag">校園營隊</span><span class="card-number">@c.CampId.ToString("00")</span></div><h3>@c.Name</h3><p class="location">地點｜@c.Location</p><p class="description">@(c.Description.Length > 85 ? c.Description[..85] + "…" : c.Description)</p><div class="card-bottom"><span>@c.Sessions.Count(x => !x.IsCancelled) 個活動場次</span><a asp-action="Details" asp-route-id="@c.CampId" class="text-link">查看營隊 <span>→</span></a></div></article> }</div></section>
