@@ -1,4 +1,4 @@
-﻿@model CampRegistration.ViewModels.ProfileInput
+@model CampRegistration.ViewModels.ProfileInput
 @{
     ViewData["Title"] = "個人資料維護";
 }
@@ -20,6 +20,7 @@
         }
 
         <h2>編輯會員資料</h2>
+        <input type="hidden" asp-for="EditVersion" />
         <p class="muted">電子郵件為登入帳號，無法自行修改。</p>
         <div asp-validation-summary="ModelOnly" class="validation"></div>
 
@@ -38,6 +39,12 @@
             <label asp-for="Phone"></label>
             <input asp-for="Phone" autocomplete="tel" placeholder="0912-345-678" />
             <span asp-validation-for="Phone" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="CurrentPassword"></label>
+            <input asp-for="CurrentPassword" autocomplete="current-password" placeholder="變更密碼時，請輸入目前密碼" />
+            <span asp-validation-for="CurrentPassword" class="validation"></span>
         </div>
 
         <div class="field">

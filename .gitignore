@@ -3,3 +3,8 @@ obj/
 App_Data/
 .vs/
 *.user
+runtime/
+*.suo
+*.db
+*.db-shm
+*.db-wal

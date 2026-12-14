@@ -18,8 +18,7 @@ public class AccountController(CampDbContext db, IPasswordHasher<AppUser> hasher
         var user = await db.Users.SingleOrDefaultAsync(x => x.Email == input.Email.Trim().ToLowerInvariant() && x.IsActive);
         if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, input.Password) == PasswordVerificationResult.Failed)
         { ModelState.AddModelError("", "電子郵件或密碼錯誤。"); return View(input); }
-        var identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), new Claim(ClaimTypes.Name, user.Name), new Claim(ClaimTypes.Role, user.Role) }, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, AccountSession.CreatePrincipal(user));
         if (Url.IsLocalUrl(input.ReturnUrl)) return LocalRedirect(input.ReturnUrl!);
         return user.Role == "Admin" ? RedirectToAction("Index", "AdminCamps") : RedirectToAction("Index", "Camps");
     }
@@ -51,7 +50,16 @@ public class AccountController(CampDbContext db, IPasswordHasher<AppUser> hasher
         user.PasswordHash = hasher.HashPassword(user, input.Password);
 
         db.Users.Add(user);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (DatabaseErrors.IsUniqueViolation(ex))
+        {
+            // Another request may have registered this email after the first check.
+            ModelState.AddModelError(nameof(input.Email), "此電子郵件已被註冊，請直接登入或使用其他電子郵件。");
+            return View(input);
+        }
 
         TempData["RegisterSuccess"] = "註冊成功！請使用剛建立的帳號密碼登入。";
         return RedirectToAction("Login", "Account");
@@ -74,7 +82,8 @@ public class AccountController(CampDbContext db, IPasswordHasher<AppUser> hasher
         {
             Email = user.Email,
             Name = user.Name,
-            Phone = user.Phone
+            Phone = user.Phone,
+            EditVersion = FormEditVersion.Profile(user)
         });
     }
 
@@ -94,29 +103,75 @@ public class AccountController(CampDbContext db, IPasswordHasher<AppUser> hasher
         }
 
         input.Email = user.Email;
-        if (!ModelState.IsValid) return View(input);
-
-        user.Name = input.Name.Trim();
-        user.Phone = input.Phone?.Trim() ?? "";
-
-        if (!string.IsNullOrWhiteSpace(input.NewPassword))
+        ModelState.Remove(nameof(input.Email));
+        if (!AccountSession.MatchesPasswordVersion(User, user))
         {
-            user.PasswordHash = hasher.HashPassword(user, input.NewPassword);
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Login");
         }
 
-        await db.SaveChangesAsync();
+        if (input.EditVersion != FormEditVersion.Profile(user))
+            return ProfileConflict(user);
 
-        var identity = new ClaimsIdentity(new[]
+        // MVC converts whitespace-only strings to null; inspect the submitted values
+        // so an attempted invalid change is not treated as an intentionally empty field.
+        var rawNew = Request.Form[nameof(input.NewPassword)].ToString();
+        var rawConfirm = Request.Form[nameof(input.ConfirmNewPassword)].ToString();
+        if ((rawNew.Length > 0 && string.IsNullOrWhiteSpace(rawNew)) ||
+            (rawConfirm.Length > 0 && string.IsNullOrWhiteSpace(rawConfirm)))
+            ModelState.AddModelError(nameof(input.NewPassword), "新密碼與確認密碼不可只包含空白字元。");
+        if (string.IsNullOrEmpty(input.NewPassword) && !string.IsNullOrEmpty(input.CurrentPassword))
+            ModelState.AddModelError(nameof(input.NewPassword), "如要變更密碼，請填寫新密碼。");
+
+        var changePassword = !string.IsNullOrEmpty(input.NewPassword);
+        if (changePassword && (string.IsNullOrEmpty(input.CurrentPassword)
+            || hasher.VerifyHashedPassword(user, user.PasswordHash, input.CurrentPassword) == PasswordVerificationResult.Failed))
+            ModelState.AddModelError(nameof(input.CurrentPassword), "目前密碼不正確，請重新輸入。");
+        if (!ModelState.IsValid) return View(input);
+
+        var oldHash = user.PasswordHash;
+        var newHash = changePassword ? hasher.HashPassword(user, input.NewPassword!) : oldHash;
+        var name = input.Name.Trim();
+        var phone = input.Phone?.Trim() ?? "";
+        // Compare the persisted values atomically to close the read/write race.
+        var oldName = user.Name;
+        var oldPhone = user.Phone;
+        var updated = await db.Users.Where(x => x.UserId == userId && x.IsActive && x.PasswordHash == oldHash
+            && x.Name == oldName && x.Phone == oldPhone)
+            .ExecuteUpdateAsync(set => set.SetProperty(x => x.Name, name)
+                .SetProperty(x => x.Phone, phone).SetProperty(x => x.PasswordHash, newHash));
+        if (updated == 0)
         {
-            new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-            new Claim(ClaimTypes.Name, user.Name),
-            new Claim(ClaimTypes.Role, user.Role)
-        }, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+            var current = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == userId);
+            if (current is null || !current.IsActive || !AccountSession.MatchesPasswordVersion(User, current))
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return RedirectToAction("Login");
+            }
+            return ProfileConflict(current);
+        }
+        user.Name = name;
+        user.Phone = phone;
+        user.PasswordHash = newHash;
+
+        // Keep this browser signed in with the new version; other cookies are rejected.
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, AccountSession.CreatePrincipal(user));
 
         TempData["ProfileSuccess"] = "個人資料已成功更新！";
         return RedirectToAction(nameof(Profile));
     }
+    private IActionResult ProfileConflict(AppUser current)
+    {
+        ModelState.Clear();
+        ModelState.AddModelError("", "個人資料已在其他分頁更新，已載入最新資料，請確認後再修改。");
+        Response.StatusCode = 409;
+        return View(nameof(Profile), new ProfileInput
+        {
+            Email = current.Email, Name = current.Name, Phone = current.Phone,
+            EditVersion = FormEditVersion.Profile(current)
+        });
+    }
+
     [Authorize, HttpPost] public async Task<IActionResult> Logout()
     { await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); return RedirectToAction("Index", "Camps"); }
     public IActionResult Denied() { Response.StatusCode = 403; return View(); }

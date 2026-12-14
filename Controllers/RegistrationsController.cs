@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using CampRegistration.Data;
 using CampRegistration.Models;
 using CampRegistration.ViewModels;
@@ -34,6 +34,7 @@ public class RegistrationsController(CampDbContext db) : Controller
     }
 
     // 2. 線上報名表單 (GET: /Registrations/Create?sessionId=1)
+    [Authorize(Roles = "Member")]
     [HttpGet]
     public async Task<IActionResult> Create(int sessionId)
     {
@@ -81,11 +82,13 @@ public class RegistrationsController(CampDbContext db) : Controller
     }
 
     // 3. 送出線上報名 (POST: /Registrations/Create)
+    [Authorize(Roles = "Member")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(RegistrationInput input)
     {
         int userId = GetCurrentUserId();
+        await using var transaction = await SessionWriteLock.AcquireAsync(db, input.SessionId);
         var session = await db.CampSessions
             .Include(x => x.Camp)
             .Include(x => x.Registrations)
@@ -122,7 +125,17 @@ public class RegistrationsController(CampDbContext db) : Controller
         };
 
         db.Registrations.Add(reg);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+        catch (DbUpdateException ex) when (DatabaseErrors.IsUniqueViolation(ex))
+        {
+            await transaction.RollbackAsync();
+            ModelState.AddModelError("", "您已報名過此場次，請至「我的報名」查看紀錄。");
+            return View(input);
+        }
 
         TempData["Success"] = "報名已送出！目前狀態為「審核中」。";
         return RedirectToAction(nameof(Index));
@@ -154,7 +167,8 @@ public class RegistrationsController(CampDbContext db) : Controller
             ActivityDate = reg.Session.ActivityDate,
             ContactName = reg.ContactName,
             ContactPhone = reg.ContactPhone,
-            ContactEmail = reg.ContactEmail
+            ContactEmail = reg.ContactEmail,
+            EditVersion = FormEditVersion.Registration(reg)
         });
     }
 
@@ -164,6 +178,10 @@ public class RegistrationsController(CampDbContext db) : Controller
     public async Task<IActionResult> Edit(int id, RegistrationInput input)
     {
         int userId = GetCurrentUserId();
+        var sessionId = await db.Registrations.Where(x => x.RegistrationId == id && x.UserId == userId)
+            .Select(x => (int?)x.SessionId).SingleOrDefaultAsync();
+        if (sessionId is null) return NotFound();
+        await using var transaction = await SessionWriteLock.AcquireAsync(db, sessionId.Value);
         var reg = await db.Registrations
             .Include(x => x.Session)
                 .ThenInclude(s => s.Camp)
@@ -179,6 +197,19 @@ public class RegistrationsController(CampDbContext db) : Controller
         if (reg.Status is not ("Pending" or "Approved") || reg.Session.IsCancelled || reg.Session.ActivityDate <= DateTime.Now)
             ModelState.AddModelError("", "此筆報名目前無法修改資料。");
 
+        if (input.EditVersion != FormEditVersion.Registration(reg))
+        {
+            ModelState.Clear();
+            ModelState.AddModelError("", "報名資料已在其他分頁更新，已載入最新資料，請確認後再修改。");
+            if (reg.Status is not ("Pending" or "Approved") || reg.Session.IsCancelled || reg.Session.ActivityDate <= DateTime.Now)
+                ModelState.AddModelError("", "此筆報名目前無法修改資料。");
+            input.ContactName = reg.ContactName;
+            input.ContactPhone = reg.ContactPhone;
+            input.ContactEmail = reg.ContactEmail;
+            input.EditVersion = FormEditVersion.Registration(reg);
+            Response.StatusCode = 409;
+            return View(input);
+        }
         if (!ModelState.IsValid) return View(input);
 
         reg.ContactName = input.ContactName.Trim();
@@ -186,6 +217,7 @@ public class RegistrationsController(CampDbContext db) : Controller
         reg.ContactEmail = input.ContactEmail.Trim();
 
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         TempData["Success"] = "已更新報名聯絡資料。";
         return RedirectToAction(nameof(Index));
@@ -197,16 +229,21 @@ public class RegistrationsController(CampDbContext db) : Controller
     public async Task<IActionResult> Cancel(int id)
     {
         int userId = GetCurrentUserId();
+        var sessionId = await db.Registrations.Where(x => x.RegistrationId == id && x.UserId == userId)
+            .Select(x => (int?)x.SessionId).SingleOrDefaultAsync();
+        if (sessionId is null) return NotFound();
+        await using var transaction = await SessionWriteLock.AcquireAsync(db, sessionId.Value);
         var reg = await db.Registrations
             .Include(x => x.Session)
             .SingleOrDefaultAsync(x => x.RegistrationId == id && x.UserId == userId);
 
         if (reg is null) return NotFound();
 
-        if (reg.Status is "Pending" or "Approved" && reg.Session.ActivityDate > DateTime.Now)
+        if (reg.Status is ("Pending" or "Approved") && !reg.Session.IsCancelled && reg.Session.ActivityDate > DateTime.Now)
         {
             reg.Status = "Cancelled";
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
             TempData["Success"] = "已取消該場次報名，名額已釋出。";
         }
         else

@@ -50,6 +50,7 @@
                 @foreach (var s in Model.Sessions.OrderBy(x => x.ActivityDate))
                 {
                     var usedCount = s.Registrations.Count(x => x.Status is "Pending" or "Approved");
+                    var hasStarted = s.ActivityDate <= DateTime.Now;
                     <tr>
                         <td>@s.SessionId</td>
                         <td>@s.ActivityDate.ToString("yyyy/MM/dd HH:mm")</td>
@@ -57,12 +58,12 @@
                         <td>@s.Capacity</td>
                         <td>@usedCount</td>
                         <td>
-                            <span class="tag @(s.IsCancelled ? "archived" : "published")">
-                                @(s.IsCancelled ? "已取消" : "正常")
+                            <span class="tag @(s.IsCancelled || hasStarted ? "archived" : "published")">
+                                @(s.IsCancelled ? "已取消" : hasStarted ? "活動已開始" : "正常")
                             </span>
                         </td>
                         <td>
-                            @if (!s.IsCancelled)
+                            @if (!s.IsCancelled && !hasStarted)
                             {
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
@@ -80,6 +81,7 @@
                             }
                             else
                             {
+                                <a class="button secondary" asp-action="Registrations" asp-route-campId="@Model.CampId" asp-route-sessionId="@s.SessionId">名單</a>
                                 <span class="muted">已鎖定</span>
                             }
                         </td>

@@ -1,5 +1,7 @@
 @{
     var title = ViewData["Title"]?.ToString() ?? "營隊報名系統";
+    var isCampHome = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Camps", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index", StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="zh-Hant">
@@ -16,7 +18,10 @@
                 <span class="brand-mark">C</span> 營隊報名系統
             </a>
             <div class="nav-links">
-                <a asp-controller="Camps" asp-action="Index">探索營隊</a>
+                @if (!isCampHome)
+                {
+                    <a asp-controller="Camps" asp-action="Index" asp-fragment="camp-list">探索營隊</a>
+                }
 
                 @if (User.IsInRole("Admin"))
                 {

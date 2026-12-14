@@ -1,0 +1,18 @@
+[
+  {
+    "check": "two server processes compete for one seat",
+    "passed": true,
+    "capacity": 1,
+    "active_registrations": 1,
+    "statuses": [
+      200,
+      200,
+      302,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  }
+]

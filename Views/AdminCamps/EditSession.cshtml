@@ -1,4 +1,4 @@
-﻿@model CampRegistration.ViewModels.SessionInput
+@model CampRegistration.ViewModels.SessionInput
 @{
     ViewData["Title"] = "編輯場次";
 }
@@ -14,6 +14,7 @@
     <form method="post" class="form-panel" asp-action="EditSession">
         <h2>修改場次資料</h2>
         <input type="hidden" asp-for="CampId" />
+        <input type="hidden" asp-for="EditVersion" />
         <div asp-validation-summary="ModelOnly" class="validation"></div>
 
         <div class="field">
@@ -41,6 +42,7 @@
         </div>
 
         <button class="button full" type="submit">儲存修改 <span>→</span></button>
+        <a asp-action="EditSession" asp-route-id="@ViewContext.RouteData.Values["id"]" class="back-link">重新載入最新場次資料</a>
         <a asp-action="Details" asp-route-id="@Model.CampId" class="back-link">返回營隊詳情</a>
     </form>
 </section>

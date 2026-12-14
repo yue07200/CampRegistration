@@ -1,0 +1,49 @@
+[
+  {
+    "check": "missing session fields rejected",
+    "passed": true,
+    "http": 200,
+    "created": 0
+  },
+  {
+    "check": "admin cannot open registration",
+    "passed": true,
+    "http": 403
+  },
+  {
+    "check": "archived camp history has no dead link",
+    "passed": true,
+    "dead_links": 0
+  },
+  {
+    "check": "cancelled session direct edit denied",
+    "passed": true,
+    "http": 409,
+    "url": "http://127.0.0.1:5199/AdminCamps/EditSession/1"
+  },
+  {
+    "check": "stale edit form cannot change cancelled session",
+    "passed": true,
+    "http": 409,
+    "capacity_before": 30,
+    "capacity_after": 30
+  },
+  {
+    "check": "wrong current password cannot change password",
+    "passed": true,
+    "http": 200
+  },
+  {
+    "check": "correct current password changes password",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "new password logs in",
+    "passed": true
+  },
+  {
+    "check": "ordinary profile edit needs no password",
+    "passed": true
+  }
+]

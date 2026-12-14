@@ -1,0 +1,112 @@
+[
+  {
+    "check": "homepage on SQL Server",
+    "passed": true,
+    "http": 200
+  },
+  {
+    "check": "admin management access",
+    "passed": true
+  },
+  {
+    "check": "member admin access blocked",
+    "passed": true
+  },
+  {
+    "check": "profile edit",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "stale profile edit rejected",
+    "passed": true,
+    "http": 409
+  },
+  {
+    "check": "admin creates camp",
+    "passed": true,
+    "http": 302,
+    "errors": []
+  },
+  {
+    "check": "admin updates camp",
+    "passed": true,
+    "http": 302,
+    "errors": []
+  },
+  {
+    "check": "admin creates session",
+    "passed": true,
+    "http": 302,
+    "errors": []
+  },
+  {
+    "check": "administrator republishes camp",
+    "passed": true,
+    "http": 302,
+    "errors": []
+  },
+  {
+    "check": "new account can register and log in",
+    "passed": true
+  },
+  {
+    "check": "SQL Server race protects one-seat capacity",
+    "passed": true,
+    "http": [
+      200,
+      302
+    ]
+  },
+  {
+    "check": "winner sees pending registration",
+    "passed": true
+  },
+  {
+    "check": "member modifies registration",
+    "passed": true,
+    "http": 302,
+    "errors": []
+  },
+  {
+    "check": "administrator sees updated registration",
+    "passed": true
+  },
+  {
+    "check": "administrator approves",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "member sees approved status",
+    "passed": true
+  },
+  {
+    "check": "member cancels",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "member cancel status",
+    "passed": true
+  },
+  {
+    "check": "cancellation releases seat to another user",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "administrator cancels session",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "member sees session cancelled",
+    "passed": true
+  },
+  {
+    "check": "cancelled session direct edit blocked",
+    "passed": true,
+    "http": 409
+  }
+]

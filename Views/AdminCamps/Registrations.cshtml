@@ -1,4 +1,4 @@
-﻿@using CampRegistration.Models
+@using CampRegistration.Models
 @model IEnumerable<Registration>
 @{
     ViewData["Title"] = "報名管理與審核";
@@ -58,6 +58,7 @@
                     <option value="Approved" selected="@(selectedStatus == "Approved")">已核准 (Approved)</option>
                     <option value="Rejected" selected="@(selectedStatus == "Rejected")">已駁回 (Rejected)</option>
                     <option value="Cancelled" selected="@(selectedStatus == "Cancelled")">會員已取消 (Cancelled)</option>
+                    <option value="SessionCancelled" selected="@(selectedStatus == "SessionCancelled")">場次已取消</option>
                 </select>
             </div>
 
@@ -85,15 +86,19 @@
             <tbody>
                 @foreach (var item in Model)
                 {
+                    var hasStarted = item.Session.ActivityDate <= DateTime.Now;
                     var statusText = item.Status switch
                     {
-                        "Pending" => "審核中",
+                        "Pending" when item.Session.IsCancelled => "取消前：審核中",
+                        "Pending" => hasStarted ? "未及審核（活動已開始）" : "審核中",
+                        "Approved" when item.Session.IsCancelled => "取消前：已核准",
                         "Approved" => "已核准",
                         "Rejected" => "已駁回",
-                        "Cancelled" => "已取消",
+                        "Cancelled" => "會員已取消",
+                        "SessionCancelled" => "場次已取消",
                         _ => item.Status
                     };
-                    var tagClass = item.Status == "Approved" ? "published" : "archived";
+                    var tagClass = item.Status == "Approved" && !item.Session.IsCancelled ? "published" : "archived";
 
                     <tr>
                         <td>#@item.RegistrationId.ToString("D4")</td>
@@ -112,9 +117,15 @@
                             <span class="muted" style="font-size: 0.85rem;">@item.ContactPhone / @item.ContactEmail</span>
                         </td>
                         <td>@item.RegisteredAt.ToString("yyyy/MM/dd HH:mm")</td>
-                        <td><span class="tag @tagClass">@statusText</span></td>
                         <td>
-                            @if (item.Status == "Pending")
+                            <span class="tag @tagClass">@statusText</span>
+                            @if (item.Session.IsCancelled && item.Status != "SessionCancelled")
+                            {
+                                <br /><span class="muted">場次已取消</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.Status == "Pending" && !item.Session.IsCancelled && !hasStarted)
                             {
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <form asp-action="ReviewRegistration" method="post" style="margin: 0;">
@@ -144,7 +155,7 @@
                             }
                             else
                             {
-                                <span class="muted">已結案</span>
+                                <span class="muted">@(item.Session.IsCancelled ? "場次已取消" : hasStarted && item.Status == "Pending" ? "審核已截止" : "已結案")</span>
                             }
                         </td>
                     </tr>

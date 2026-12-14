@@ -92,6 +92,8 @@ public class AdminCampsController(CampDbContext db) : Controller
 
         if (input.ActivityDate < input.RegistrationEnd)
             ModelState.AddModelError("ActivityDate", "活動日期時間不可早於報名截止時間。");
+        if (input.ActivityDate <= DateTime.Now)
+            ModelState.AddModelError("ActivityDate", "活動日期時間必須晚於目前時間。");
 
         if (!ModelState.IsValid) return View(input);
 
@@ -118,7 +120,8 @@ public class AdminCampsController(CampDbContext db) : Controller
     {
         var session = await db.CampSessions.Include(x => x.Camp).SingleOrDefaultAsync(x => x.SessionId == id);
         if (session is null) return NotFound();
-
+        if (session.IsCancelled) return Conflict("場次已取消，無法再修改。");
+        if (session.ActivityDate <= DateTime.Now) return Conflict("活動已開始，無法再修改場次。");
         return View(new SessionInput
         {
             CampId = session.CampId,
@@ -126,7 +129,8 @@ public class AdminCampsController(CampDbContext db) : Controller
             ActivityDate = session.ActivityDate,
             RegistrationStart = session.RegistrationStart,
             RegistrationEnd = session.RegistrationEnd,
-            Capacity = session.Capacity
+            Capacity = session.Capacity,
+            EditVersion = SessionEditVersion.Get(session)
         });
     }
 
@@ -135,20 +139,32 @@ public class AdminCampsController(CampDbContext db) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditSession(int id, SessionInput input)
     {
+        await using var transaction = await SessionWriteLock.AcquireAsync(db, id);
         var session = await db.CampSessions
             .Include(x => x.Camp)
             .Include(x => x.Registrations)
             .SingleOrDefaultAsync(x => x.SessionId == id);
 
         if (session is null) return NotFound();
+        if (session.IsCancelled) return Conflict("場次已取消，無法再修改。");
+        if (session.ActivityDate <= DateTime.Now) return Conflict("活動已開始，無法再修改場次。");
         input.CampId = session.CampId;
         input.CampName = session.Camp.Name;
+
+        if (input.EditVersion != SessionEditVersion.Get(session))
+        {
+            Response.StatusCode = 409;
+            ModelState.AddModelError("", "場次已被其他操作更新，請重新載入最新資料後再編輯。");
+            return View(input);
+        }
 
         if (input.RegistrationEnd <= input.RegistrationStart)
             ModelState.AddModelError("RegistrationEnd", "報名截止時間必須晚於報名開始時間。");
 
         if (input.ActivityDate < input.RegistrationEnd)
             ModelState.AddModelError("ActivityDate", "活動日期時間不可早於報名截止時間。");
+        if (input.ActivityDate <= DateTime.Now)
+            ModelState.AddModelError("ActivityDate", "活動日期時間必須晚於目前時間。");
 
         // 已更新為只計算有效狀態（Pending 與 Approved）
         var activeCount = session.Registrations.Count(x => x.Status is "Pending" or "Approved");
@@ -163,6 +179,7 @@ public class AdminCampsController(CampDbContext db) : Controller
         session.Capacity = input.Capacity;
 
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         TempData["Success"] = "已更新場次資料。";
         return RedirectToAction(nameof(Details), new { id = session.CampId });
@@ -173,13 +190,20 @@ public class AdminCampsController(CampDbContext db) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CancelSession(int id)
     {
+        await using var transaction = await SessionWriteLock.AcquireAsync(db, id);
         var session = await db.CampSessions.FindAsync(id);
         if (session is null) return NotFound();
 
         if (!session.IsCancelled)
         {
+            if (session.ActivityDate <= DateTime.Now)
+            {
+                TempData["Success"] = "活動已開始，無法取消場次。";
+                return RedirectToAction(nameof(Details), new { id = session.CampId });
+            }
             session.IsCancelled = true;
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
             TempData["Success"] = "已取消該場次（歷史報名紀錄已保留）。";
         }
 
@@ -225,7 +249,11 @@ public class AdminCampsController(CampDbContext db) : Controller
         if (sessionId.HasValue)
             q = q.Where(x => x.SessionId == sessionId.Value);
 
-        if (status != "all")
+        if (status == "SessionCancelled")
+            q = q.Where(x => x.Session.IsCancelled);
+        else if (status is "Pending" or "Approved")
+            q = q.Where(x => !x.Session.IsCancelled && x.Status == status);
+        else if (status != "all")
             q = q.Where(x => x.Status == status);
 
         var list = await q
@@ -243,6 +271,10 @@ public class AdminCampsController(CampDbContext db) : Controller
         if (decision is not ("Approved" or "Rejected"))
             return BadRequest("無效的審核結果。");
 
+        var sessionIdForReview = await db.Registrations.Where(x => x.RegistrationId == id)
+            .Select(x => (int?)x.SessionId).SingleOrDefaultAsync();
+        if (sessionIdForReview is null) return NotFound();
+        await using var transaction = await SessionWriteLock.AcquireAsync(db, sessionIdForReview.Value);
         var reg = await db.Registrations
             .Include(x => x.Session)
             .SingleOrDefaultAsync(x => x.RegistrationId == id);
@@ -255,14 +287,20 @@ public class AdminCampsController(CampDbContext db) : Controller
             return RedirectToAction(nameof(Registrations), new { campId, sessionId, status });
         }
 
-        if (decision == "Approved" && reg.Session.IsCancelled)
+        if (reg.Session.IsCancelled)
         {
-            TempData["Success"] = "該場次已取消，無法核准報名。";
+            TempData["Success"] = "該場次已取消，無法再審核報名。";
             return RedirectToAction(nameof(Registrations), new { campId, sessionId, status });
         }
 
+        if (reg.Session.ActivityDate <= DateTime.Now)
+        {
+            TempData["Success"] = "活動已開始，無法再審核報名。";
+            return RedirectToAction(nameof(Registrations), new { campId, sessionId, status });
+        }
         reg.Status = decision;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         TempData["Success"] = decision == "Approved"
             ? $"已核准報名編號 #{reg.RegistrationId:D4}（{reg.ContactName}）。"

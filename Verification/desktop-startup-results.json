@@ -1,0 +1,28 @@
+[
+  {
+    "check": "desktop start-demo serves home",
+    "passed": true
+  },
+  {
+    "check": "desktop stylesheet loads",
+    "passed": true
+  },
+  {
+    "check": "desktop admin login and backend",
+    "passed": true
+  },
+  {
+    "check": "desktop member login and registrations",
+    "passed": true
+  },
+  {
+    "check": "desktop contains only clean demo records",
+    "passed": true,
+    "counts": {
+      "Users": 2,
+      "Camps": 3,
+      "CampSessions": 3,
+      "Registrations": 1
+    }
+  }
+]

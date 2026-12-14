@@ -1,0 +1,12 @@
+DatabaseName                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------
+CampRegistration_ERD                                                                                                            
+ApplicationConnections
+----------------------
+                     4
+TableName     Total      
+------------- -----------
+Users                   3
+Camps                   7
+CampSessions            7
+Registrations           1

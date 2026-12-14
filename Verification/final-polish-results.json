@@ -1,0 +1,101 @@
+[
+  {
+    "check": "profile first save",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "profile stale rejection and preservation",
+    "passed": true,
+    "http": 409,
+    "phone": "0912345678"
+  },
+  {
+    "check": "profile retry with refreshed form",
+    "passed": true
+  },
+  {
+    "check": "registration first save",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "registration stale rejection and preservation",
+    "passed": true,
+    "http": 409
+  },
+  {
+    "check": "registration retry with refreshed form",
+    "passed": true
+  },
+  {
+    "check": "whitespace password rejected with specific error",
+    "passed": true,
+    "http": 200
+  },
+  {
+    "check": "valid password change allowed",
+    "passed": true
+  },
+  {
+    "check": "old member cookie blocked after change",
+    "passed": true
+  },
+  {
+    "check": "member cancellation",
+    "passed": true
+  },
+  {
+    "check": "admin cancels session",
+    "passed": true
+  },
+  {
+    "check": "member status and session status displayed separately",
+    "passed": true
+  },
+  {
+    "check": "admin cancelled filter retains member status",
+    "passed": true
+  },
+  {
+    "check": "second session cancellation",
+    "passed": true
+  },
+  {
+    "check": "cancelled camp moved to other section",
+    "passed": true
+  },
+  {
+    "check": "new published sample AI 人工智慧體驗營",
+    "passed": true
+  },
+  {
+    "check": "new published sample 創意數位攝影營",
+    "passed": true
+  },
+  {
+    "check": "new published sample 桌遊策略與團隊合作營",
+    "passed": true
+  },
+  {
+    "check": "new published sample 永續環境探索營",
+    "passed": true
+  },
+  {
+    "check": "new camp actual registration",
+    "passed": true,
+    "http": 302
+  },
+  {
+    "check": "new camp admin approval",
+    "passed": true
+  },
+  {
+    "check": "cancelled session direct edit blocked",
+    "passed": true
+  },
+  {
+    "check": "member backend blocked",
+    "passed": true
+  }
+]

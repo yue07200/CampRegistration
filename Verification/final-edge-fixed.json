@@ -1,0 +1,73 @@
+[
+  {
+    "check": "past new session rejected",
+    "passed": true,
+    "http": 200
+  },
+  {
+    "check": "stale edit form rejected without overwriting capacity",
+    "passed": true,
+    "http": 409,
+    "capacity": 21
+  },
+  {
+    "check": "stale form offers reload",
+    "passed": true
+  },
+  {
+    "check": "reloaded form can edit",
+    "passed": true
+  },
+  {
+    "check": "rescheduling into past rejected",
+    "passed": true
+  },
+  {
+    "check": "invalid phone rejected",
+    "passed": true
+  },
+  {
+    "check": "formatted valid phone accepted",
+    "passed": true
+  },
+  {
+    "check": "short phone rejected on edit",
+    "passed": true
+  },
+  {
+    "check": "invalid optional profile phone rejected",
+    "passed": true
+  },
+  {
+    "check": "invalid optional signup phone rejected",
+    "passed": true
+  },
+  {
+    "check": "past pending has consistent message and no review button",
+    "passed": true
+  },
+  {
+    "check": "stale approval cannot approve past session",
+    "passed": true
+  },
+  {
+    "check": "stale rejection cannot review past session",
+    "passed": true
+  },
+  {
+    "check": "past session cannot be cancelled",
+    "passed": true
+  },
+  {
+    "check": "past session edit denied",
+    "passed": true
+  },
+  {
+    "check": "past session hides edit and cancel buttons",
+    "passed": true
+  },
+  {
+    "check": "all cancelled sessions explicitly described",
+    "passed": true
+  }
+]

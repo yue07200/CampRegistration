@@ -1,0 +1,22 @@
+[
+  {
+    "check": "production SQL Server homepage has six original open camps",
+    "passed": true
+  },
+  {
+    "check": "existing admin login",
+    "passed": true
+  },
+  {
+    "check": "existing member login",
+    "passed": true
+  },
+  {
+    "check": "existing member registration record accessible",
+    "passed": true
+  },
+  {
+    "check": "production authorization",
+    "passed": true
+  }
+]

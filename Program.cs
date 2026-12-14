@@ -10,7 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 var dataPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
 Directory.CreateDirectory(dataPath);
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataPath, "keys")));
-builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddControllersWithViews(o =>
+{
+    o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    o.ModelBindingMessageProvider.SetMissingBindRequiredValueAccessor(_ => "請填寫此欄位。");
+});
 builder.Services.AddDbContext<CampDbContext>(o =>
 {
     if (builder.Configuration["Database:Provider"] == "SqlServer")
@@ -26,6 +30,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     o.Cookie.Name = "CampRegistration.Auth";
     o.ExpireTimeSpan = TimeSpan.FromHours(2);
     o.SlidingExpiration = true;
+    o.Events.OnValidatePrincipal = AccountSession.ValidateAsync;
 });
 builder.Services.AddAuthorization();
 var app = builder.Build();
@@ -41,6 +46,8 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
     if (app.Configuration.GetValue<bool>("Demo:SeedData"))
         await DemoData.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<AppUser>>());
+    if (app.Configuration.GetValue<bool>("Demo:AddSampleCamps"))
+        await AdditionalDemoCamps.AddAsync(db);
     var sqlOptions = new DbContextOptionsBuilder<CampDbContext>().UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=CampRegistration;Trusted_Connection=True;").Options;
     using var sqlDb = new CampDbContext(sqlOptions);
     await File.WriteAllTextAsync(Path.Combine(dataPath, "schema-sqlserver.sql"), sqlDb.Database.GenerateCreateScript());

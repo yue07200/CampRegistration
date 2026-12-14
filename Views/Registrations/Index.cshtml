@@ -1,4 +1,4 @@
-﻿@model IEnumerable<CampRegistration.Models.Registration>
+@model IEnumerable<CampRegistration.Models.Registration>
 @{
     ViewData["Title"] = "我的報名紀錄";
 }
@@ -27,12 +27,15 @@
                 @foreach (var item in Model)
                 {
                     var canModify = item.Status is "Pending" or "Approved" && !item.Session.IsCancelled && item.Session.ActivityDate > DateTime.Now;
-                    var statusText = item.Session.IsCancelled ? "場次已取消" : item.Status switch
+                    var statusText = item.Status switch
                     {
-                        "Pending" => "審核中",
+                        "Pending" when item.Session.IsCancelled => "取消前：審核中",
+                        "Pending" => item.Session.ActivityDate <= DateTime.Now ? "未及審核（活動已開始）" : "審核中",
+                        "Approved" when item.Session.IsCancelled => "取消前：已錄取",
                         "Approved" => "已錄取",
                         "Rejected" => "未錄取",
-                        "Cancelled" => "已取消",
+                        "Cancelled" => "會員已取消",
+                        "SessionCancelled" => "場次已取消",
                         _ => item.Status
                     };
                     var tagClass = item.Status == "Approved" && !item.Session.IsCancelled ? "published" : "archived";
@@ -40,9 +43,17 @@
                     <tr>
                         <td>#@item.RegistrationId.ToString("D4")</td>
                         <td>
-                            <a asp-controller="Camps" asp-action="Details" asp-route-id="@item.Session.CampId">
-                                <strong>@item.Session.Camp.Name</strong>
-                            </a>
+                            @if (item.Session.Camp.IsPublished)
+                            {
+                                <a asp-controller="Camps" asp-action="Details" asp-route-id="@item.Session.CampId">
+                                    <strong>@item.Session.Camp.Name</strong>
+                                </a>
+                            }
+                            else
+                            {
+                                <strong>@item.Session.Camp.Name</strong><br />
+                                <span class="muted">營隊已下架</span>
+                            }
                         </td>
                         <td>@item.Session.ActivityDate.ToString("yyyy/MM/dd HH:mm")</td>
                         <td>
@@ -50,7 +61,13 @@
                             <span class="muted" style="font-size: 0.85rem;">@item.ContactPhone / @item.ContactEmail</span>
                         </td>
                         <td>@item.RegisteredAt.ToString("yyyy/MM/dd HH:mm")</td>
-                        <td><span class="tag @tagClass">@statusText</span></td>
+                        <td>
+                            <span class="tag @tagClass">@statusText</span>
+                            @if (item.Session.IsCancelled && item.Status != "SessionCancelled")
+                            {
+                                <br /><span class="muted">場次已取消</span>
+                            }
+                        </td>
                         <td>
                             @if (canModify)
                             {

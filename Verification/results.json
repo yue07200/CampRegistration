@@ -1,0 +1,205 @@
+[
+  {
+    "check": "admin can open backend",
+    "passed": true
+  },
+  {
+    "check": "member cannot open backend",
+    "passed": true
+  },
+  {
+    "check": "anonymous registration redirects to login",
+    "passed": true
+  },
+  {
+    "check": "member cannot edit another member registration",
+    "passed": true
+  },
+  {
+    "check": "profile update with blank password",
+    "passed": true
+  },
+  {
+    "check": "same email concurrent signup handled",
+    "passed": true,
+    "statuses": [
+      200,
+      302,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "check": "duplicate email displays helpful validation",
+    "passed": true
+  },
+  {
+    "check": "last seat race round 1",
+    "passed": true,
+    "capacity": 1,
+    "active_registrations": 1,
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      302
+    ]
+  },
+  {
+    "check": "full capacity validation round 1",
+    "passed": true
+  },
+  {
+    "check": "last seat race round 2",
+    "passed": true,
+    "capacity": 1,
+    "active_registrations": 1,
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      302
+    ]
+  },
+  {
+    "check": "full capacity validation round 2",
+    "passed": true
+  },
+  {
+    "check": "last seat race round 3",
+    "passed": true,
+    "capacity": 1,
+    "active_registrations": 1,
+    "statuses": [
+      200,
+      200,
+      200,
+      302,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "check": "full capacity validation round 3",
+    "passed": true
+  },
+  {
+    "check": "same member concurrent submission handled",
+    "passed": true,
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      302,
+      200
+    ]
+  },
+  {
+    "check": "duplicate submission displays helpful validation",
+    "passed": true
+  },
+  {
+    "check": "normal registration writes pending row",
+    "passed": true
+  },
+  {
+    "check": "edit registration persists contact",
+    "passed": true
+  },
+  {
+    "check": "cancel releases last seat",
+    "passed": true
+  },
+  {
+    "check": "another member can take released seat",
+    "passed": true
+  },
+  {
+    "check": "admin approval works",
+    "passed": true
+  },
+  {
+    "check": "invalid capacity rejected",
+    "passed": true
+  },
+  {
+    "check": "cancelled session display matches both roles",
+    "passed": true
+  },
+  {
+    "check": "cancelled session has no approval buttons",
+    "passed": true
+  },
+  {
+    "check": "cancelled session filter works",
+    "passed": true
+  },
+  {
+    "check": "forged cancelled-session approval blocked",
+    "passed": true
+  },
+  {
+    "check": "cancelled session cannot accept new registrations",
+    "passed": true
+  },
+  {
+    "check": "current browser stays logged in after password change",
+    "passed": true
+  },
+  {
+    "check": "old cookie cannot submit profile changes",
+    "passed": true
+  },
+  {
+    "check": "old cookie redirected to login",
+    "passed": true
+  },
+  {
+    "check": "old password no longer logs in",
+    "passed": true
+  },
+  {
+    "check": "new password logs in",
+    "passed": true
+  },
+  {
+    "check": "cancel versus approve race round 1",
+    "passed": true,
+    "final_status": "Cancelled"
+  },
+  {
+    "check": "cancel versus approve race round 2",
+    "passed": true,
+    "final_status": "Cancelled"
+  },
+  {
+    "check": "cancel versus approve race round 3",
+    "passed": true,
+    "final_status": "Cancelled"
+  },
+  {
+    "check": "capacity reduction versus registration race",
+    "passed": true,
+    "capacity": 2,
+    "active_registrations": 2,
+    "statuses": [
+      302,
+      200
+    ]
+  }
+]

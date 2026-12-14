@@ -44,7 +44,7 @@
 
                     <tr>
                         <td>@s.ActivityDate.ToString("yyyy/MM/dd HH:mm")</td>
-                        <td>@s.RegistrationStart.ToString("MM/dd") – @s.RegistrationEnd.ToString("yyyy/MM/dd")</td>
+                        <td>@s.RegistrationStart.ToString("yyyy/MM/dd HH:mm") – @s.RegistrationEnd.ToString("yyyy/MM/dd HH:mm")</td>
                         <td>@remaining / @s.Capacity 人</td>
                         <td><span class="tag @(isOpen ? "published" : "")">@state</span></td>
                         <td>
@@ -52,6 +52,10 @@
                             {
                                 <a class="button secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;"
                                    asp-controller="Registrations" asp-action="Index">已報名（查看紀錄）</a>
+                            }
+                            else if (User.IsInRole("Admin"))
+                            {
+                                <span class="muted">限會員報名</span>
                             }
                             else if (isOpen)
                             {
@@ -75,7 +79,7 @@
                 }
                 @if (!Model.Sessions.Any(x => !x.IsCancelled))
                 {
-                    <tr><td colspan="5" class="muted">場次尚未公告。</td></tr>
+                    <tr><td colspan="5" class="muted">@(Model.Sessions.Any() ? "所有場次已取消。" : "場次尚未公告。")</td></tr>
                 }
             </tbody>
         </table>
