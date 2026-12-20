@@ -1,0 +1,8 @@
+@model CampRegistration.Models.Camp
+<article class="camp-card">
+    <div class="card-top"><span class="tag">校園營隊</span><span class="card-number">@Model.CampId.ToString("00")</span></div>
+    <h3>@Model.Name</h3>
+    <p class="location">地點｜@Model.Location</p>
+    <p class="description">@(Model.Description.Length > 85 ? Model.Description[..85] + "…" : Model.Description)</p>
+    <div class="card-bottom"><span>@ViewData["CardStatus"]</span><a asp-action="Details" asp-route-id="@Model.CampId" class="text-link">查看營隊 <span>→</span></a></div>
+</article>

@@ -2,6 +2,8 @@ erDiagram
     Users ||--o{ Registrations : submits
     Camps ||--o{ CampSessions : has
     CampSessions ||--o{ Registrations : receives
+    Registrations ||--o{ RegistrationEvents : records
+    Users o|--o{ RegistrationEvents : acts
     Users {
         int UserId PK
         string Name
@@ -37,4 +39,25 @@ erDiagram
         string ContactEmail
         datetime RegisteredAt
         string Status
+    }
+    RegistrationEvents {
+        bigint EventId PK
+        int RegistrationId FK
+        int ActorUserId FK
+        string ActorName
+        string ActorRole
+        string EventType
+        datetimeoffset OccurredAtUtc
+        string PreviousStatus
+        string NewStatus
+        string BeforeContactName
+        string BeforeContactPhone
+        string BeforeContactEmail
+        string ContactName
+        string ContactPhone
+        string ContactEmail
+        string CampName
+        string CampLocation
+        datetime ActivityDate
+        string Note
     }

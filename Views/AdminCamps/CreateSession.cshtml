@@ -1,0 +1,46 @@
+﻿@model CampRegistration.ViewModels.SessionInput
+@{
+    ViewData["Title"] = "新增場次";
+}
+
+<section class="login-layout">
+    <div class="login-intro">
+        <p class="eyebrow">NEW SESSION</p>
+        <h1>新增場次，<br />開放學員報名。</h1>
+        <p class="lead">所屬營隊：<strong>@Model.CampName</strong></p>
+        <p class="muted">請確認報名起訖時間與活動時間無衝突，設定完成後前台即可查詢此場次。</p>
+    </div>
+
+    <form method="post" class="form-panel" asp-action="CreateSession">
+        <h2>場次時間與名額設定</h2>
+        <input type="hidden" asp-for="CampId" />
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <div class="field">
+            <label asp-for="ActivityDate"></label>
+            <input asp-for="ActivityDate" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="ActivityDate" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="RegistrationStart"></label>
+            <input asp-for="RegistrationStart" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="RegistrationStart" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="RegistrationEnd"></label>
+            <input asp-for="RegistrationEnd" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="RegistrationEnd" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Capacity"></label>
+            <input asp-for="Capacity" type="number" min="1" max="10000" />
+            <span asp-validation-for="Capacity" class="validation"></span>
+        </div>
+
+        <button class="button full" type="submit">建立場次 <span>→</span></button>
+        <a asp-action="Details" asp-route-id="@Model.CampId" class="back-link">返回營隊詳情</a>
+    </form>
+</section>

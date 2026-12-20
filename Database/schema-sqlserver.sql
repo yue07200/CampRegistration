@@ -57,7 +57,46 @@ CREATE TABLE [Registrations] (
 GO
 
 
+CREATE TABLE [RegistrationEvents] (
+    [EventId] bigint NOT NULL IDENTITY,
+    [RegistrationId] int NOT NULL,
+    [ActorUserId] int NULL,
+    [ActorName] nvarchar(50) NOT NULL,
+    [ActorRole] nvarchar(20) NOT NULL,
+    [EventType] nvarchar(30) NOT NULL,
+    [OccurredAtUtc] datetimeoffset NOT NULL,
+    [PreviousStatus] nvarchar(20) NULL,
+    [NewStatus] nvarchar(20) NOT NULL,
+    [BeforeContactName] nvarchar(50) NULL,
+    [BeforeContactPhone] nvarchar(20) NULL,
+    [BeforeContactEmail] nvarchar(100) NULL,
+    [ContactName] nvarchar(50) NOT NULL,
+    [ContactPhone] nvarchar(20) NOT NULL,
+    [ContactEmail] nvarchar(100) NOT NULL,
+    [CampName] nvarchar(100) NOT NULL,
+    [CampLocation] nvarchar(100) NOT NULL,
+    [ActivityDate] datetime2 NOT NULL,
+    [Note] nvarchar(500) NULL,
+    CONSTRAINT [PK_RegistrationEvents] PRIMARY KEY ([EventId]),
+    CONSTRAINT [FK_RegistrationEvents_Registrations_RegistrationId] FOREIGN KEY ([RegistrationId]) REFERENCES [Registrations] ([RegistrationId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_RegistrationEvents_Users_ActorUserId] FOREIGN KEY ([ActorUserId]) REFERENCES [Users] ([UserId]) ON DELETE NO ACTION
+);
+GO
+
+
 CREATE INDEX [IX_CampSessions_CampId] ON [CampSessions] ([CampId]);
+GO
+
+
+CREATE INDEX [IX_RegistrationEvents_ActorUserId] ON [RegistrationEvents] ([ActorUserId]);
+GO
+
+
+CREATE INDEX [IX_RegistrationEvents_RegistrationId_EventId] ON [RegistrationEvents] ([RegistrationId], [EventId]);
+GO
+
+
+CREATE UNIQUE INDEX [UX_RegistrationEvents_LegacySnapshot] ON [RegistrationEvents] ([RegistrationId]) WHERE [EventType] = 'LegacySnapshot';
 GO
 
 

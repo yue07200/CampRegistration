@@ -1,0 +1,52 @@
+﻿@model CampRegistration.ViewModels.RegisterInput
+@{
+    ViewData["Title"] = "帳號註冊";
+}
+
+<section class="login-layout">
+    <div class="login-intro">
+        <p class="eyebrow">CREATE ACCOUNT</p>
+        <h1>註冊，<br />開啟你的營隊旅程。</h1>
+        <p class="lead">建立會員帳號後，即可線上報名各項校園營隊並查詢報名進度。</p>
+        <p class="muted">請填寫正確的個人聯絡資訊，以便後續活動通知與資格審核。</p>
+    </div>
+
+    <form method="post" class="form-panel" asp-action="Register">
+        <h2>建立新帳號</h2>
+        <p class="muted">請填寫以下資料完成會員註冊。</p>
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" autocomplete="name" placeholder="請輸入真實姓名" />
+            <span asp-validation-for="Name" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="username" placeholder="name@example.com" />
+            <span asp-validation-for="Email" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Phone"></label>
+            <input asp-for="Phone" autocomplete="tel" placeholder="0912-345-678" />
+            <span asp-validation-for="Phone" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" autocomplete="new-password" placeholder="至少 6 個字元" />
+            <span asp-validation-for="Password" class="validation"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ConfirmPassword"></label>
+            <input asp-for="ConfirmPassword" autocomplete="new-password" placeholder="請再次輸入密碼" />
+            <span asp-validation-for="ConfirmPassword" class="validation"></span>
+        </div>
+
+        <button class="button full" type="submit">建立帳號 <span>→</span></button>
+        <a asp-action="Login" class="back-link">已經有帳號了？返回登入</a>
+    </form>
+</section>

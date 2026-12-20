@@ -12,4 +12,5 @@ public class Registration
     [Required, StringLength(100)] public string ContactEmail { get; set; } = "";
     public DateTime RegisteredAt { get; set; }
     [Required, StringLength(20)] public string Status { get; set; } = "Pending";
+    public ICollection<RegistrationEvent> Events { get; set; } = new List<RegistrationEvent>();
 }

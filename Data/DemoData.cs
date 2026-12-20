@@ -21,5 +21,6 @@ public static class DemoData
             new CampSession { Camp = outdoor, ActivityDate = day.AddDays(10), RegistrationStart = DateTime.Today.AddDays(-7), RegistrationEnd = day.AddDays(5), Capacity = 25 },
             new Registration { User = member, Session = first, ContactName = member.Name, ContactPhone = member.Phone, ContactEmail = member.Email, RegisteredAt = DateTime.Now, Status = "Pending" });
         await db.SaveChangesAsync();
+        await AdditionalDemoCamps.AddAsync(db);
     }
 }

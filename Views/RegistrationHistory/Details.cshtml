@@ -1,0 +1,110 @@
+@using CampRegistration.Data
+@model CampRegistration.ViewModels.RegistrationHistoryViewModel
+@{
+    ViewData["Title"] = "報名歷程";
+    var selected = Model.SelectedRegistration;
+    string StatusText(string? status) => status switch
+    {
+        "Pending" => "審核中", "Approved" => "已錄取", "Rejected" => "未錄取",
+        "Cancelled" => "會員已取消", "SessionCancelled" => "場次已取消", null => "—", _ => status
+    };
+    string EventText(string type) => type switch
+    {
+        RegistrationAudit.Registered => "送出報名", RegistrationAudit.ReRegistered => "重新報名",
+        RegistrationAudit.ContactUpdated => "修改聯絡資料", RegistrationAudit.MemberCancelled => "取消報名",
+        RegistrationAudit.Approved => "核准報名", RegistrationAudit.Rejected => "駁回報名",
+        RegistrationAudit.SessionCancelled => "管理員取消場次",
+        RegistrationAudit.LegacySnapshot => "既有資料留存", _ => type
+    };
+}
+<section class="detail-heading">
+    <p class="eyebrow">REGISTRATION HISTORY</p>
+    <h1>報名歷程</h1>
+    <p class="lead">@selected.Session.Camp.Name · 場次 #@selected.SessionId</p>
+    <p>報名會員：@selected.User.Name<br />目前活動時間：@selected.Session.ActivityDate.ToString("yyyy/MM/dd HH:mm")</p>
+    <p class="muted">同一會員在同一場次的每次申請及操作皆集中顯示。取消後重新報名會保留原申請，並建立新的報名編號。</p>
+    @if (Model.IsAdmin)
+    {
+        <a class="button secondary" asp-controller="AdminCamps" asp-action="Registrations" asp-route-campId="@selected.Session.CampId" asp-route-sessionId="@selected.SessionId">返回報名管理</a>
+    }
+    else
+    {
+        <a class="button secondary" asp-controller="Registrations" asp-action="Index">返回我的報名</a>
+    }
+</section>
+
+<section class="section">
+    <h2>歷次申請（@Model.Applications.Count 筆）</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>報名編號</th><th>報名時間</th><th>目前狀態</th></tr></thead>
+            <tbody>
+                @foreach (var application in Model.Applications)
+                {
+                    <tr>
+                        <td>#@application.RegistrationId.ToString("D4")</td>
+                        <td>@application.RegisteredAt.ToString("yyyy/MM/dd HH:mm:ss")</td>
+                        <td>@StatusText(application.Status) @(selected.Session.IsCancelled ? "（場次已取消）" : "")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <h2>操作紀錄（@Model.Events.Count 筆）</h2>
+    <p class="muted">時間依網站所在電腦的時區顯示。啟用歷程功能前，未留存的操作時間與操作者會明確標示未知。</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>操作時間</th><th>操作</th><th>報名編號</th><th>操作者</th><th>狀態</th><th>當時資料</th></tr></thead>
+            <tbody>
+                @foreach (var entry in Model.Events)
+                {
+                    var isLegacy = entry.EventType == RegistrationAudit.LegacySnapshot;
+                    <tr data-event-id="@entry.EventId" data-event-type="@entry.EventType">
+                        <td>
+                            @if (isLegacy)
+                            {
+                                <span>原操作時間未留存</span><br />
+                                <span class="muted">快照建立：@entry.OccurredAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss zzz")</span>
+                            }
+                            else
+                            {
+                                <time datetime="@entry.OccurredAtUtc.ToString("O")">@entry.OccurredAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss zzz")</time>
+                            }
+                        </td>
+                        <td>@EventText(entry.EventType)</td>
+                        <td>#@entry.RegistrationId.ToString("D4")</td>
+                        <td>
+                            @if (isLegacy) { <span>原操作者未留存</span> }
+                            else
+                            {
+                                <span>@entry.ActorName</span><br />
+                                <span class="muted">@(entry.ActorRole == "Admin" ? "管理員" : entry.ActorRole == "Member" ? "會員" : "系統") · 帳號編號 @entry.ActorUserId</span>
+                            }
+                        </td>
+                        <td>@StatusText(entry.PreviousStatus) → @StatusText(entry.NewStatus)</td>
+                        <td>
+                            @if (entry.EventType == RegistrationAudit.ContactUpdated)
+                            {
+                                <div>修改前：@entry.BeforeContactName / @entry.BeforeContactPhone / @entry.BeforeContactEmail</div>
+                                <div>修改後：@entry.ContactName / @entry.ContactPhone / @entry.ContactEmail</div>
+                            }
+                            else
+                            {
+                                <div>@entry.ContactName / @entry.ContactPhone / @entry.ContactEmail</div>
+                            }
+                            <span class="muted">@entry.CampName · @entry.CampLocation<br />活動時間：@entry.ActivityDate.ToString("yyyy/MM/dd HH:mm")</span>
+                            @if (entry.Note is not null) { <p class="muted">@entry.Note</p> }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Events.Count == 0)
+                {
+                    <tr><td colspan="6">目前尚無操作紀錄。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
