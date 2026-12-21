@@ -14,7 +14,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>報名編號</th>
+                    <th>報名編號／歷程</th>
                     <th>營隊名稱</th>
                     <th>活動日期</th>
                     <th>聯絡人資訊</th>
@@ -41,7 +41,12 @@
                     var tagClass = item.Status == "Approved" && !item.Session.IsCancelled ? "published" : "archived";
 
                     <tr>
-                        <td>#@item.RegistrationId.ToString("D4")</td>
+                        <td>
+                            <div class="registration-reference">
+                                <strong>#@item.RegistrationId.ToString("D4")</strong>
+                                <a class="button secondary history-button" asp-controller="RegistrationHistory" asp-action="Details" asp-route-id="@item.RegistrationId">查看歷程</a>
+                            </div>
+                        </td>
                         <td>
                             @if (item.Session.Camp.IsPublished)
                             {
@@ -69,7 +74,6 @@
                             }
                         </td>
                         <td>
-                            <a class="text-link" asp-controller="RegistrationHistory" asp-action="Details" asp-route-id="@item.RegistrationId">查看歷程</a>
                             @if (canModify)
                             {
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">

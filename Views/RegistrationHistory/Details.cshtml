@@ -23,6 +23,7 @@
     <p class="lead">@selected.Session.Camp.Name · 場次 #@selected.SessionId</p>
     <p>報名會員：@selected.User.Name<br />目前活動時間：@selected.Session.ActivityDate.ToString("yyyy/MM/dd HH:mm")</p>
     <p class="muted">同一會員在同一場次的每次申請及操作皆集中顯示。取消後重新報名會保留原申請，並建立新的報名編號。</p>
+    <a class="button secondary" asp-action="Index">返回歷程列表</a>
     @if (Model.IsAdmin)
     {
         <a class="button secondary" asp-controller="AdminCamps" asp-action="Registrations" asp-route-campId="@selected.Session.CampId" asp-route-sessionId="@selected.SessionId">返回報名管理</a>

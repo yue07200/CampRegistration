@@ -12,6 +12,13 @@ ASP.NET Core MVC / .NET 8 / EF Core 8.0.32。本版以 CampRegistration-1.1 為�
 
 修改程式請用 Visual Studio 開啟 CampRegistration.sln（需支援 .NET 8 的版本及 ASP.NET 網頁開發工作負載），或執行 dotnet run --no-launch-profile --urls http://localhost:5188。修改原始碼後請以 Visual Studio 或 dotnet run 啟動；runtime 是交付時的編譯版本，需重新 publish 才包含後續修改。
 
+## 導覽與報名歷程入口
+
+- 管理員導覽列提供「報名管理」、「營隊管理」、「報名歷程」及「個人資料」，不顯示會員專用的「我的報名」。
+- 會員保留「我的報名」，並可透過「報名歷程」查看自己的歷次申請。管理員可以查看所有會員的歷程。
+- 導覽列上的登入姓名只顯示目前身分；編輯資料統一從「個人資料」進入。
+- 「報名歷程」列表依會員與場次集中顯示取消、重新報名等申請。報名管理及我的報名也在最左側編號欄提供「查看歷程」按鈕。
+
 ## 示範帳號
 
 | 身分 | 帳號 | 密碼 |

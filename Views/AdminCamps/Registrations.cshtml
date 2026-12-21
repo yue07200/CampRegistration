@@ -76,7 +76,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>編號</th>
+                    <th>編號／歷程</th>
                     <th>營隊 / 場次時間</th>
                     <th>報名會員帳號</th>
                     <th>聯絡人資訊</th>
@@ -104,7 +104,12 @@
                     var reviewVersion = FormEditVersion.RegistrationReview(item);
 
                     <tr>
-                        <td>#@item.RegistrationId.ToString("D4")</td>
+                        <td>
+                            <div class="registration-reference">
+                                <strong>#@item.RegistrationId.ToString("D4")</strong>
+                                <a class="button secondary history-button" asp-controller="RegistrationHistory" asp-action="Details" asp-route-id="@item.RegistrationId">查看歷程</a>
+                            </div>
+                        </td>
                         <td>
                             <a asp-action="Details" asp-route-id="@item.Session.CampId" target="_blank" rel="noopener"><strong>@item.Session.Camp.Name</strong></a><br />
                             <span class="muted" style="font-size: 0.85rem;">
@@ -129,7 +134,6 @@
                             }
                         </td>
                         <td>
-                            <a class="text-link" asp-controller="RegistrationHistory" asp-action="Details" asp-route-id="@item.RegistrationId">查看歷程</a>
                             @if (item.Status == "Pending" && !item.Session.IsCancelled && !hasStarted)
                             {
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">

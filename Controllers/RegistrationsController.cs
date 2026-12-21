@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampRegistration.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Member")]
 public class RegistrationsController(CampDbContext db) : Controller
 {
     private int GetCurrentUserId()

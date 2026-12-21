@@ -1,0 +1,62 @@
+@model CampRegistration.ViewModels.RegistrationHistoryIndexViewModel
+@{
+    ViewData["Title"] = "報名歷程查詢";
+    string StatusText(string status) => status switch
+    {
+        "Pending" => "審核中", "Approved" => "已錄取", "Rejected" => "未錄取",
+        "Cancelled" => "會員已取消", "SessionCancelled" => "場次已取消", _ => status
+    };
+}
+
+<section class="detail-heading">
+    <p class="eyebrow">REGISTRATION HISTORY</p>
+    <h1>報名歷程查詢</h1>
+    <p class="lead">@(Model.IsAdmin ? "查詢所有會員的報名操作歷程。" : "查詢自己的報名操作歷程。")</p>
+    <p class="muted">同一會員、同一場次的歷次申請集中顯示，可查看取消、重新報名、聯絡資料修改及審核的紀錄。</p>
+</section>
+
+<section class="section">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty">
+            <h2>目前沒有可查看歷程的報名</h2>
+            @if (Model.IsAdmin)
+            {
+                <p>有會員報名後，即可在這裡查看操作歷程。</p>
+                <a class="button secondary" asp-controller="AdminCamps" asp-action="Registrations">前往報名管理</a>
+            }
+            else
+            {
+                <p>完成報名後，即可在這裡查看自己的操作歷程。</p>
+                <a class="button" asp-controller="Camps" asp-action="Index">探索營隊</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="history-grid">
+            @foreach (var item in Model.Items)
+            {
+                var registration = item.LatestRegistration;
+                <article class="history-card">
+                    <h2>@registration.Session.Camp.Name</h2>
+                    @if (Model.IsAdmin)
+                    {
+                        <p>報名會員：@registration.User.Name<br /><span class="muted">@registration.User.Email</span></p>
+                    }
+                    <dl class="history-summary">
+                        <dt>場次</dt><dd>#@registration.SessionId（@registration.Session.ActivityDate.ToString("yyyy/MM/dd HH:mm")）</dd>
+                        <dt>歷次申請</dt><dd>@item.ApplicationCount 筆</dd>
+                        <dt>最新申請</dt><dd>#@registration.RegistrationId.ToString("D4") · @StatusText(registration.Status)</dd>
+                        <dt>最近申請時間</dt><dd>@registration.RegisteredAt.ToString("yyyy/MM/dd HH:mm")</dd>
+                    </dl>
+                    @if (registration.Session.IsCancelled)
+                    {
+                        <p class="muted">場次已取消，歷史紀錄仍保留。</p>
+                    }
+                    <a class="button history-button" asp-action="Details" asp-route-id="@registration.RegistrationId">查看歷程</a>
+                </article>
+            }
+        </div>
+    }
+</section>

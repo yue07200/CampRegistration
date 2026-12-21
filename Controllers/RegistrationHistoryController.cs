@@ -7,9 +7,34 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampRegistration.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Admin,Member")]
 public class RegistrationHistoryController(CampDbContext db) : Controller
 {
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Challenge();
+
+        var isAdmin = User.IsInRole("Admin");
+        var registrations = await db.Registrations.AsNoTracking()
+            .Where(r => isAdmin || r.UserId == userId)
+            .Include(r => r.User).Include(r => r.Session).ThenInclude(s => s.Camp)
+            .OrderByDescending(r => r.RegisteredAt).ThenByDescending(r => r.RegistrationId)
+            .ToListAsync();
+
+        return View(new RegistrationHistoryIndexViewModel
+        {
+            IsAdmin = isAdmin,
+            Items = registrations.GroupBy(r => new { r.UserId, r.SessionId })
+                .Select(group => new RegistrationHistoryItemViewModel
+                {
+                    LatestRegistration = group.First(),
+                    ApplicationCount = group.Count()
+                }).ToList()
+        });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {

@@ -26,14 +26,21 @@
                 @if (User.IsInRole("Admin"))
                 {
                     <a asp-controller="AdminCamps" asp-action="Registrations">報名管理</a>
-                    <a asp-controller="AdminCamps" asp-action="Index">管理後台</a>
+                    <a asp-controller="AdminCamps" asp-action="Index">營隊管理</a>
                 }
 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="Registrations" asp-action="Index">我的報名</a>
+                    @if (User.IsInRole("Member"))
+                    {
+                        <a asp-controller="Registrations" asp-action="Index">我的報名</a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Member"))
+                    {
+                        <a asp-controller="RegistrationHistory" asp-action="Index">報名歷程</a>
+                    }
                     <a asp-controller="Account" asp-action="Profile">個人資料</a>
-                    <a class="nav-user" asp-controller="Account" asp-action="Profile" title="編輯個人資料">@User.Identity.Name</a>
+                    <span class="nav-user">@User.Identity.Name</span>
                     <form asp-controller="Account" asp-action="Logout" method="post">
                         <button type="submit" class="nav-logout">登出</button>
                     </form>
