@@ -14,7 +14,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>報名編號／歷程</th>
+                    <th>報名編號</th>
                     <th>營隊名稱</th>
                     <th>活動日期</th>
                     <th>聯絡人資訊</th>
@@ -42,10 +42,7 @@
 
                     <tr>
                         <td>
-                            <div class="registration-reference">
-                                <strong>#@item.RegistrationId.ToString("D4")</strong>
-                                <a class="button secondary history-button" asp-controller="RegistrationHistory" asp-action="Details" asp-route-id="@item.RegistrationId">查看歷程</a>
-                            </div>
+                            <strong>#@item.RegistrationId.ToString("D4")</strong>
                         </td>
                         <td>
                             @if (item.Session.Camp.IsPublished)

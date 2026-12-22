@@ -4,7 +4,6 @@ namespace CampRegistration.ViewModels;
 
 public class RegistrationHistoryIndexViewModel
 {
-    public bool IsAdmin { get; set; }
     public IReadOnlyList<RegistrationHistoryItemViewModel> Items { get; set; } = Array.Empty<RegistrationHistoryItemViewModel>();
 }
 

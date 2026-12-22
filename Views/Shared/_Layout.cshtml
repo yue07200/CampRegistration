@@ -35,7 +35,7 @@
                     {
                         <a asp-controller="Registrations" asp-action="Index">我的報名</a>
                     }
-                    @if (User.IsInRole("Admin") || User.IsInRole("Member"))
+                    @if (User.IsInRole("Admin"))
                     {
                         <a asp-controller="RegistrationHistory" asp-action="Index">報名歷程</a>
                     }

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using CampRegistration.Data;
 using CampRegistration.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -7,25 +6,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampRegistration.Controllers;
 
-[Authorize(Roles = "Admin,Member")]
+[Authorize(Roles = "Admin")]
 public class RegistrationHistoryController(CampDbContext db) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
-            return Challenge();
-
-        var isAdmin = User.IsInRole("Admin");
         var registrations = await db.Registrations.AsNoTracking()
-            .Where(r => isAdmin || r.UserId == userId)
             .Include(r => r.User).Include(r => r.Session).ThenInclude(s => s.Camp)
             .OrderByDescending(r => r.RegisteredAt).ThenByDescending(r => r.RegistrationId)
             .ToListAsync();
 
         return View(new RegistrationHistoryIndexViewModel
         {
-            IsAdmin = isAdmin,
             Items = registrations.GroupBy(r => new { r.UserId, r.SessionId })
                 .Select(group => new RegistrationHistoryItemViewModel
                 {
@@ -38,12 +31,9 @@ public class RegistrationHistoryController(CampDbContext db) : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!int.TryParse(currentUserId, out var userId)) return Challenge();
-        var isAdmin = User.IsInRole("Admin");
         var selected = await db.Registrations.AsNoTracking()
             .Include(r => r.User).Include(r => r.Session).ThenInclude(s => s.Camp)
-            .SingleOrDefaultAsync(r => r.RegistrationId == id && (isAdmin || r.UserId == userId));
+            .SingleOrDefaultAsync(r => r.RegistrationId == id);
         if (selected is null) return NotFound();
 
         var applications = await db.Registrations.AsNoTracking()
@@ -54,7 +44,7 @@ public class RegistrationHistoryController(CampDbContext db) : Controller
             .OrderBy(e => e.EventId).ToListAsync();
         return View(new RegistrationHistoryViewModel
         {
-            SelectedRegistration = selected, IsAdmin = isAdmin, Applications = applications, Events = events
+            SelectedRegistration = selected, Applications = applications, Events = events
         });
     }
 }
