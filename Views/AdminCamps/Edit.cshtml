@@ -1,4 +1,4 @@
 @model CampRegistration.ViewModels.CampInput
 @{ ViewData["Title"] = "編輯營隊"; }
-<div class="breadcrumb"><a asp-action="Index">營隊管理</a><span>／</span><span>編輯營隊</span></div><div class="page-heading"><p class="eyebrow">EDIT CAMP INFORMATION</p><h1>編輯營隊</h1><p class="muted">修改資訊後按下儲存，前台將同步顯示最新內容。</p></div>
+<div class="breadcrumb"><a asp-action="Index">營隊管理</a><span>／</span><span>編輯營隊</span></div><div class="page-heading"><p class="eyebrow">EDIT CAMP INFORMATION</p><h1>編輯營隊</h1><p class="muted">儲存後，已上架營隊的公開頁面會顯示最新資訊。</p></div>
 <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="form-panel wide"><partial name="_CampForm" model="Model" /></form>

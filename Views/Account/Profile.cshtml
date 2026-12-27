@@ -7,8 +7,8 @@
     <div class="login-intro">
         <p class="eyebrow">MEMBER PROFILE</p>
         <h1>個人資料，<br />隨時保持最新狀態。</h1>
-        <p class="lead">更新你的聯絡電話與基本資訊，<br />確保營隊錄取通知與行前資訊不漏接。</p>
-        <p class="muted">若無需變更密碼，密碼欄位保持空白即可。</p>
+        <p class="lead">在這裡可以更新姓名、電話和密碼。</p>
+        <p class="muted">如果不改密碼，請將密碼相關項目留空。</p>
     </div>
 
     <form method="post" class="form-panel" asp-action="Profile">
@@ -19,7 +19,7 @@
             </div>
         }
 
-        <h2>編輯會員資料</h2>
+        <h2>編輯個人資料</h2>
         <input type="hidden" asp-for="EditVersion" />
         <p class="muted">電子郵件為登入帳號，無法自行修改。</p>
         <div asp-validation-summary="ModelOnly" class="validation"></div>

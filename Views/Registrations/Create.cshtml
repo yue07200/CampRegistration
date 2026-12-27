@@ -1,4 +1,4 @@
-﻿@model CampRegistration.ViewModels.RegistrationInput
+@model CampRegistration.ViewModels.RegistrationInput
 @{
     ViewData["Title"] = "線上報名";
 }
@@ -17,7 +17,7 @@
 
     <form method="post" class="form-panel" asp-action="Create">
         <h2>報名聯絡資訊</h2>
-        <p class="muted">系統已自動帶入您的會員資料，若需指定其他聯絡人可直接修改。</p>
+        <p class="muted">已先填入你的會員資料。若要使用其他聯絡方式，可以在送出前修改。</p>
         <input type="hidden" asp-for="SessionId" />
         <input type="hidden" asp-for="OfferVersion" />
         <div asp-validation-summary="ModelOnly" class="validation"></div>

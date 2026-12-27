@@ -1,6 +1,6 @@
-# 營隊報名系統 1.2 修正版
+# 營隊報名系統 1.3
 
-ASP.NET Core MVC / .NET 8 / EF Core 8.0.32。本版以 CampRegistration-1.1 為基礎修正報名並行、錯誤處理與登入狀態，原本 1.1 資料夾保留不動。
+ASP.NET Core MVC / .NET 8 / EF Core 8.0.32。供會員瀏覽、報名營隊，供管理員管理場次、審核申請與查詢操作歷程。
 
 ## 開啟網站
 
@@ -8,9 +8,9 @@ ASP.NET Core MVC / .NET 8 / EF Core 8.0.32。本版以 CampRegistration-1.1 為�
 2. 等待出現 Now listening on，開啟 http://localhost:5188 。
 3. 使用期間保留命令視窗；結束時按 Ctrl+C。
 
-已附 runtime 編譯版本：只需 .NET 8 ASP.NET Core Runtime，不必重新編譯或還原套件。若未附編譯版本，啟動檔會改用 .NET SDK 執行原始碼。
+原始碼壓縮包請先解壓縮。需要可建置 .NET 8 專案的 .NET SDK、可還原 NuGet 套件的環境，以及正常運作的 SQL Server Express。若 SQL Server 執行個體名稱與預設值不同，請在啟動前調整 appsettings.json 的 ConnectionStrings:SqlServer。
 
-修改程式請用 Visual Studio 開啟 CampRegistration.sln（需支援 .NET 8 的版本及 ASP.NET 網頁開發工作負載），或執行 dotnet run --no-launch-profile --urls http://localhost:5188。修改原始碼後請以 Visual Studio 或 dotnet run 啟動；runtime 是交付時的編譯版本，需重新 publish 才包含後續修改。
+修改程式請用 Visual Studio 開啟 CampRegistration.sln（需支援 .NET 8 的版本及 ASP.NET 網頁開發工作負載），或執行 dotnet run --no-launch-profile --urls http://localhost:5188。修改原始碼後，請使用 Visual Studio 或 dotnet run 重新建置與啟動。另行發行的 runtime 需要重新 publish 才會包含後續修改。
 
 ## 導覽與報名歷程入口
 
@@ -36,7 +36,7 @@ ASP.NET Core MVC / .NET 8 / EF Core 8.0.32。本版以 CampRegistration-1.1 為�
 - 管理員營隊新增、查詢、修改、下架（軟刪除）。
 - 場次新增、查詢、日期／名額修改與取消。
 - 後台依營隊、場次及狀態篩選名單，核准或駁回報名。
-- 會員與管理員權限、防偽權杖、欄位驗證與四張關聯資料表。
+- 會員與管理員權限、防偽權杖、欄位驗證與五張關聯資料表。
 
 ## 1.2 修正內容
 
@@ -62,9 +62,9 @@ App_Data/camp.db 保留作移轉前備份，不會再由預設 SQL Server 模式
 若移至另一部電腦，請在 appsettings.json 設定該電腦 SQL Server 執行個體及資料庫名稱；SQL Server 必須可透過 Windows 驗證存取。空的 SQL Server 資料庫由 EF Core EnsureCreated 建立及填入示範資料。若確實需要回復至原 SQLite 備份，可在停用網站後將 Database.Provider 改回 Sqlite（注意：不含切換後的 SQL Server 新增資料）。
 不需要 SQL Server 帳號密碼寫入專案。
 
-## 驗證紀錄
+## 交件驗證步驟
 
-Verification 資料夾附本次實際檢查結果：權限、註冊衝突、8 人搶 1 席、同會員重複送出、報名修改／取消／審核、取消場次狀態、舊登入失效、同時取消／核准、縮減容量與報名競爭，以及兩個伺服器程序共用資料庫搶同一席。
+首次使用空白資料庫時，確認網址可開啟後，用示範會員選一個可報名場次送出申請。以管理員身分在「報名管理」核准，再以會員身分確認「已錄取」。最後從管理員的「查看歷程」核對送出與核准事件。
 
 此版本為課程本機專案，尚未部署公開網站，不含付款、郵件通知或即時通訊。
 
@@ -82,7 +82,7 @@ Verification 資料夾附本次實際檢查結果：權限、註冊衝突、8 �
 - 變更密碼需先驗證目前密碼，並拒絕已失效的舊登入工作階段送出資料；一般個人資料修改不用輸入密碼。
 - 報名期間顯示完整年月日與時間。
 
-本次實際重現六項異常，修正後 9 項針對性檢查以及 35 項回歸測試均通過（SQLite）。原有資料庫不需要遷移。詳細紀錄位於 Verification/2026-12-14-*.json。
+本次實際重現六項異常，修正後 9 項針對性檢查以及 35 項回歸測試均通過（SQLite）。原有資料庫不需要遷移。
 
 ## 後續穩定性修正
 
@@ -90,7 +90,7 @@ Verification 資料夾附本次實際檢查結果：權限、註冊衝突、8 �
 - 新場次與修改日期必須在未來，活動開始後禁止編輯、取消與審核；保留查詢歷史名單。
 - 報名、會員註冊及個人資料的聯絡電話加入格式驗證；接受 7 至 15 位數字及常見區碼格式。
 - 所有場次已取消時顯示正確訊息；活動開始後未完成審核的報名顯示未及審核。
-- 本次 17 項邊界情況及 35 項既有功能回歸測試均通過（SQLite）。詳細結果放在 Verification/final-edge-fixed.json 與 final-edge-regression.json。
+- 本次 17 項邊界情況及 35 項既有功能回歸測試均通過（SQLite）。
 
 ## 2026/12/17 報名與審核流程修正
 
@@ -120,4 +120,4 @@ Verification 資料夾附本次實際檢查結果：權限、註冊衝突、8 �
 - 不因反覆取消及重新報名而自動列入黑名單。取消期限仍為活動開始前。
 - SQL Server 升級指令位於 Database/upgrade-registration-history-sqlserver.sql，已內嵌於編譯版本。完整新資料庫結構及 ERD 亦同步更新。
 
-本次已在獨立 SQL Server 資料庫通過 45 項網站檢查與 5 項重啟檢查，另有 6 項程式層保護檢查通過。詳細結果見 Verification/2026-12-18-history-sqlserver.json。正式資料庫已完成升級及資料保留確認，使用說明見 Verification/2026-12-18-history-feature.md。
+本次已在獨立 SQL Server 資料庫通過 45 項網站檢查與 5 項重啟檢查，另有 6 項程式層保護檢查通過。這是 2026/12/18 的歷史驗證結果。請用上述交件驗證步驟確認目前環境。

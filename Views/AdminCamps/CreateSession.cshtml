@@ -1,4 +1,4 @@
-﻿@model CampRegistration.ViewModels.SessionInput
+@model CampRegistration.ViewModels.SessionInput
 @{
     ViewData["Title"] = "新增場次";
 }
@@ -8,7 +8,7 @@
         <p class="eyebrow">NEW SESSION</p>
         <h1>新增場次，<br />開放學員報名。</h1>
         <p class="lead">所屬營隊：<strong>@Model.CampName</strong></p>
-        <p class="muted">請確認報名起訖時間與活動時間無衝突，設定完成後前台即可查詢此場次。</p>
+        <p class="muted">請確認報名截止時間不晚於活動開始時間。營隊上架後，訪客可在營隊詳情查看此場次。</p>
     </div>
 
     <form method="post" class="form-panel" asp-action="CreateSession">

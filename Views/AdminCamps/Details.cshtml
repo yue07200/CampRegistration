@@ -29,7 +29,7 @@
 
 <section class="section">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="margin: 0;">關聯場次資料</h2>
+        <h2 style="margin: 0;">營隊場次</h2>
         <a class="button" asp-action="CreateSession" asp-route-campId="@Model.CampId">+ 新增場次</a>
     </div>
 
@@ -41,7 +41,7 @@
                     <th>活動日期</th>
                     <th>報名期間</th>
                     <th>總名額</th>
-                    <th>占用名額</th>
+                    <th>已保留名額</th>
                     <th>狀態</th>
                     <th>操作</th>
                 </tr>
@@ -82,7 +82,7 @@
                             else
                             {
                                 <a class="button secondary" asp-action="Registrations" asp-route-campId="@Model.CampId" asp-route-sessionId="@s.SessionId">名單</a>
-                                <span class="muted">已鎖定</span>
+                                <span class="muted">@(s.IsCancelled ? "場次已取消，無法編輯" : "活動已開始，無法編輯")</span>
                             }
                         </td>
                     </tr>

@@ -8,7 +8,7 @@
         <p class="eyebrow">EDIT SESSION</p>
         <h1>編輯場次，<br />調整時間與名額。</h1>
         <p class="lead">所屬營隊：<strong>@Model.CampName</strong></p>
-        <p class="muted">若已有學員報名，名額上限不可調降至低於目前已報名人數。</p>
+        <p class="muted">審核中和已錄取的報名都會保留名額。調整後的總名額至少要容納這些報名。</p>
     </div>
 
     <form method="post" class="form-panel" asp-action="EditSession">
@@ -42,7 +42,7 @@
         </div>
 
         <button class="button full" type="submit">儲存修改 <span>→</span></button>
-        <a asp-action="EditSession" asp-route-id="@ViewContext.RouteData.Values["id"]" class="back-link">重新載入最新場次資料</a>
+        <a asp-action="EditSession" asp-route-id="@ViewContext.RouteData.Values["id"]" class="back-link">查看最新場次資料</a>
         <a asp-action="Details" asp-route-id="@Model.CampId" class="back-link">返回營隊詳情</a>
     </form>
 </section>
